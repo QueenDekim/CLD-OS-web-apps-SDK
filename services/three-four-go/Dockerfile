@@ -10,7 +10,10 @@ RUN npm run build
 FROM node:22-bookworm-slim
 WORKDIR /srv/three-four-go
 COPY services/three-four-go/package*.json services/three-four-go/wrangler.json ./
-RUN npm ci --omit=dev --no-audit --no-fund \
+RUN apt-get update -qq \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm ci --omit=dev --no-audit --no-fund \
     && install -d -o node -g node -m 0700 /var/lib/three-four-go
 COPY --from=build /src/services/three-four-go/dist ./dist
 USER node
