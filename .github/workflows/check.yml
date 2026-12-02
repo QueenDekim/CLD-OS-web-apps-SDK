@@ -1,0 +1,28 @@
+name: Validate SDK and Store apps
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Build every catalog app with a radio fixture
+        run: |
+          printf '[]\n' > "$RUNNER_TEMP/radio.json"
+          CLD_RADIO_SNAPSHOT="$RUNNER_TEMP/radio.json" npm run build:apps

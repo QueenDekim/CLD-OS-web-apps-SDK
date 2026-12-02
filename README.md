@@ -71,3 +71,7 @@ npm run build:apps -- calculator notepad
 ```
 
 Build outputs go to `build/<app-id>`. Omit the IDs to build every application in the checkout. Internet Radio accepts a public Radio Browser JSON export through `CLD_RADIO_DATA`. Its build can also retrieve a snapshot from Radio Browser. [Catalog build](tools/build-apps.mjs)
+
+## Submit an app to the Store
+
+Add your application under `apps/<id>`, including its manifest and source files. Open a pull request against `main`. For an update, increment the manifest version in the same PR. GitHub builds the catalog apps for review. After the PR merges, the Store publisher builds new or updated packages from `main` and makes them available to install.
