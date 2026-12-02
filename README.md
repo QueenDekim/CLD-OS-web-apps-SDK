@@ -7,7 +7,7 @@ Build browser applications that install from a ZIP and run from a CLD/OS host. T
 With Node.js 22 or later, run:
 
 ```sh
-npx --package 'github:QueenDekim/CLD-OS-web-apps-SDK#v1.0.0' cld-app create my-app https://github.com/YOUR_USERNAME
+npx --package 'github:QueenDekim/CLD-OS-web-apps-SDK#v1.1.0' cld-app create my-app https://github.com/YOUR_USERNAME
 cd my-app
 npm install
 npm run dev
@@ -35,7 +35,11 @@ npm run pack
 
 Give each application a stable, lowercase ID and bump its version for each catalog release. The author name and HTTPS profile link appear in the Store. [Manifest schema](manifest.schema.json)
 
-Set `"permissions": ["documents"]` to request access to the CLD/OS file picker. An application can read or save a document of up to 4 MiB after the user selects it in Explorer.
+Set `"permissions": ["documents"]` to request access to the CLD/OS file picker. The desktop checks this declaration in the installed package's verified manifest. The user selects a file in Explorer.
+
+- Use `documentRequest({ action: 'open' })` or `documentRequest({ action: 'save', name, contents })` for documents up to 4 MiB.
+- Use `documentRequest({ action: 'open', format: 'media' })` for audio and video. When `useShell().canOpenMedia` is true, the result includes a URL in `result.media` that a media element can stream with HTTP range requests.
+- Set `"mediaHandler": true` alongside the document permission to register an installed app as a player. The first installed handler serves as the default. Subscribe to `useShell().mediaFile` to receive a file opened in Explorer or restored with the app window.
 
 ## Integrate with CLD/OS
 

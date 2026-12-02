@@ -38,3 +38,14 @@ test('the manifest rejects unsafe links and unknown permissions', async context 
   await writeFile(path, JSON.stringify({ ...manifest, permissions: ['admin'] }));
   await assert.rejects(readManifest(root), /permission/);
 });
+
+test('a media handler declares document permission', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'manifest.json');
+  await writeFile(path, JSON.stringify({ ...manifest, mediaHandler: true }));
+  await assert.rejects(readManifest(root), /document permission/);
+  const player = { ...manifest, permissions: ['documents'], mediaHandler: true };
+  await writeFile(path, JSON.stringify(player));
+  assert.deepEqual(await readManifest(root), player);
+});

@@ -1,5 +1,5 @@
-import { listenToShell, postToShell, relayKeyboardLayout, shellOrigin as shell, useAppState } from '@cld-os/web-apps-sdk/bridge';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { postToShell, shellOrigin as shell, useAppState, useShell } from '@cld-os/web-apps-sdk';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Frame } from '@react95/core/Frame';
 import { Button } from '@react95/core/Button';
@@ -7,8 +7,6 @@ import { Range } from '@react95/core/Range';
 import { List } from '@react95/core/List';
 import { FolderOpen } from '@react95/icons/FolderOpen';
 import { Sndvol32300 } from '@react95/icons/Sndvol32300';
-import '@react95/core/GlobalStyle';
-import '@react95/core/themes/win95.css';
 import './style.css';
 
 const labels = {
@@ -21,41 +19,25 @@ const format = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor
 
 function Player() {
   const media = useRef<HTMLVideoElement>(null);
-  const [language, setLanguage] = useState<'ru' | 'en'>('ru');
+  const { language, audio: master, mediaFile: file, canOpenMedia, busy, documentRequest } = useShell();
   const [menu, setMenu] = useState<{ x: number; y: number }>();
-  const [file, setFile] = useState<{ name: string; url: string; autoplay: boolean }>();
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useAppState('volume', 80);
   const [muted, setMuted] = useAppState('muted', false);
-  const [master, setMaster] = useState({ volume: 100, muted: false });
   const [saved, setSaved, stateReady] = useAppState('playback', { url: '', position: 0, playing: false });
   const initialized = useRef<string>();
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!shell) return;
-    function receive(event: MessageEvent) {
-      if (event.origin !== shell || event.source !== window.parent) return;
-      const { kind, language, theme, audio, url, name, autoplay } = event.data ?? {};
-      if (kind === 'cld:settings') {
-        const locale = language === 'en' ? 'en' : 'ru';
-        setLanguage(locale);
-        document.documentElement.lang = locale;
-        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-        if (typeof audio?.volume === 'number' && audio.volume >= 0 && audio.volume <= 100)
-          setMaster({ volume: audio.volume, muted: audio.muted === true });
-      }
-      if (kind === 'cld:file' && typeof name === 'string' && typeof url === 'string' && new URL(url).origin === shell) {
-        initialized.current = undefined;
-        setPlaying(false); setPosition(0); setDuration(0); setFailed(false); setFile({ name, url, autoplay: autoplay === true });
-      }
-    }
-    const stopListening = listenToShell(receive);
-    postToShell({ kind: 'cld:ready' }, shell);
-    const stopKeyboard = relayKeyboardLayout();
-    return () => { stopListening(); stopKeyboard?.(); };
-  }, []);
+  const [openError, setOpenError] = useState('');
+  useLayoutEffect(() => {
+    initialized.current = undefined;
+    setPlaying(false);
+    setPosition(0);
+    setDuration(0);
+    setFailed(false);
+    setOpenError('');
+  }, [file]);
   useEffect(() => {
     if (media.current) media.current.volume = volume * master.volume / 10000;
   }, [volume, master.volume, file]);
@@ -86,6 +68,12 @@ function Player() {
   }, [menu]);
   function skip(seconds: number) {
     if (media.current) media.current.currentTime = Math.max(0, Math.min(duration, media.current.currentTime + seconds));
+  }
+  async function openFile() {
+    setMenu(undefined);
+    setOpenError('');
+    const result = await documentRequest({ action: 'open', format: 'media' });
+    if (result?.error) setOpenError(result.error);
   }
   function record(element: HTMLVideoElement) {
     setPosition(element.currentTime);
@@ -118,10 +106,7 @@ function Player() {
           else void media.current?.play().catch(() => setFailed(true));
         }}>{playing ? pause : play}</List.Item>
         <List.Item onClick={() => { setMenu(undefined); setMuted(value => !value); }}>{muted ? unmute : mute}</List.Item>
-        <List.Item disabled={!shell} onClick={() => {
-          setMenu(undefined);
-          if (shell) postToShell({ kind: 'cld:open-media' }, shell);
-        }}>{open}</List.Item>
+        <List.Item disabled={!canOpenMedia || busy} onClick={() => void openFile()}>{open}</List.Item>
       </List>
     </Frame>}
     <Frame className="timeline">
@@ -130,7 +115,7 @@ function Player() {
       }}/><span>{format(position)} / {format(duration)}</span>
     </Frame>
     <Frame className="controls">
-      <Button aria-label={open} title={open} disabled={!shell} onClick={() => postToShell({ kind: 'cld:open-media' }, shell!)}>
+      <Button aria-label={open} title={open} disabled={!canOpenMedia || busy} onClick={() => void openFile()}>
         <FolderOpen aria-hidden="true" width={21} height={21}/>
       </Button>
       <Button aria-label={rewind} title={rewind} disabled={!duration} onClick={() => skip(-10)}><span className="glyph rewind" aria-hidden="true"/></Button>
@@ -147,7 +132,7 @@ function Player() {
         <Range aria-label={loudness} title={loudness} min={0} max={100} step={1} value={muted ? 0 : volume}
           onChange={event => { setMuted(false); setVolume(Number(event.target.value)); }}/></Frame>
     </Frame>
-    <Frame className="status" role="status">{failed ? unsupported : file?.name ?? ''}</Frame>
+    <Frame className="status" role="status">{openError || (failed ? unsupported : file?.name ?? '')}</Frame>
   </Frame>;
 }
 

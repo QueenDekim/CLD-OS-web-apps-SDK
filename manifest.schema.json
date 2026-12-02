@@ -17,6 +17,13 @@
         "url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 512 }
       }
     },
-    "permissions": { "type": "array", "uniqueItems": true, "items": { "enum": ["documents"] } }
+    "permissions": { "type": "array", "uniqueItems": true, "items": { "enum": ["documents"] } },
+    "mediaHandler": { "const": true }
+  },
+  "dependentSchemas": {
+    "mediaHandler": {
+      "required": ["permissions"],
+      "properties": { "permissions": { "contains": { "const": "documents" } } }
+    }
   }
 }

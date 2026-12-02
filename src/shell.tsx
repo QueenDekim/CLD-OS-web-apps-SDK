@@ -10,12 +10,13 @@ import { FolderOpen } from '@react95/icons/FolderOpen';
 import { Save } from '@react95/icons/Save';
 import { tokens as dark } from '@react95/core/themes/tokens/modernDark';
 import { relayKeyboardLayout, shellOrigin } from './session-state.js';
+import type { MediaFile } from './protocol.js';
 import '@react95/core/GlobalStyle';
 import '@react95/core/themes/win95.css';
 import './style.css';
 
-export type DocumentResult = { id: string; name?: string; path?: string; contents?: ArrayBuffer; error?: string };
-export type DocumentRequest = { action: 'open' } | { action: 'save'; name: string; contents: ArrayBuffer };
+export type DocumentResult = { id: string; name?: string; path?: string; contents?: ArrayBuffer; media?: MediaFile; error?: string };
+export type DocumentRequest = { action: 'open'; format?: 'media' } | { action: 'save'; name: string; contents: ArrayBuffer };
 type Language = 'ru' | 'en';
 export type Translation = (ru: string, en: string) => string;
 export { shellOrigin, useAppState } from './session-state.js';
@@ -27,6 +28,8 @@ export function useShell() {
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [audio, setAudio] = useState({ volume: 100, muted: false });
+  const [canOpenMedia, setCanOpenMedia] = useState(false);
+  const [mediaFile, setMediaFile] = useState<MediaFile>();
   const [player, setPlayer] = useState<{ id: string; name: string } | null | undefined>(shellOrigin ? undefined : null);
   const pending = useRef<{ id: string; resolve: (value: DocumentResult) => void }>();
   useEffect(() => {
@@ -38,6 +41,8 @@ export function useShell() {
         const locale = language === 'en' ? 'en' : 'ru';
         setLanguage(locale);
         setConnected(true);
+        const formats = event.data.documentFormats;
+        setCanOpenMedia(Array.isArray(formats) && formats.includes('media'));
         if (!Object.hasOwn(event.data, 'player')) setPlayer(null);
         else if (player === null || (typeof player?.id === 'string' && /^[a-f0-9]{64}$/.test(player.id) && typeof player.name === 'string'))
           setPlayer(player);
@@ -55,6 +60,11 @@ export function useShell() {
             else root.style.removeProperty(variable);
           }
         }
+      }
+      if (kind === 'cld:file') {
+        const { name, url, autoplay } = event.data;
+        if (typeof name === 'string' && typeof url === 'string' && url.startsWith(shellOrigin + '/api/store/media/'))
+          setMediaFile({ kind, name, url, autoplay: autoplay === true });
       }
       if (kind === 'cld:document-result' && pending.current && pending.current.id === id) {
         pending.current.resolve(event.data);
@@ -77,7 +87,8 @@ export function useShell() {
 
   function documentRequest(request: DocumentRequest, transfers: Transferable[] = []) {
     const origin = shellOrigin;
-    if (!connected || !origin || pending.current) return Promise.resolve(undefined);
+    if (!connected || !origin || pending.current || (request.action === 'open' && request.format === 'media' && !canOpenMedia))
+      return Promise.resolve(undefined);
     const id = crypto.randomUUID();
     return new Promise<DocumentResult>(resolve => {
       pending.current = { id, resolve };
@@ -86,7 +97,7 @@ export function useShell() {
     });
   }
   const t: Translation = (ru, en) => language === 'en' ? en : ru;
-  return { t, language, busy, connected, audio, player, documentRequest };
+  return { t, language, busy, connected, audio, player, canOpenMedia, mediaFile, documentRequest };
 }
 
 export function FileBar({ t, enabled, busy, onNew, onOpen, onSave, children }: {

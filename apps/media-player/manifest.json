@@ -2,10 +2,12 @@
   "id": "media-player",
   "name": "Media Player",
   "description": "Play audio and video files in the browser",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
-  }
+  },
+  "permissions": ["documents"],
+  "mediaHandler": true
 }

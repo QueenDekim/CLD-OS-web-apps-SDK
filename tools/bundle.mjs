@@ -21,6 +21,8 @@ export async function readManifest(directory) {
     || !url.pathname || url.pathname === '/') throw new Error('Use an HTTPS profile URL without credentials, query or fragment');
   if (permissions !== undefined && (!Array.isArray(permissions) || permissions.length > 1
     || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
+  if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))
+    throw new Error('A media handler requires document permission');
   return app;
 }
 
