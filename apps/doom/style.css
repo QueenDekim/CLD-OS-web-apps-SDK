@@ -1,0 +1,9 @@
+.doom-app { display: flex; flex-direction: column; height: 100%; padding: 4px; gap: 4px; background: var(--r95-color-material); }
+.doom-toolbar { display: flex; gap: 4px; }
+.doom-screen { flex: 1; min-height: 0; overflow: auto; }
+.doom-screen iframe { display: block; border: 0; width: 100%; height: 100%; }
+.doom-intro { padding: 16px; display: grid; gap: 8px; }
+.doom-title { display: flex; align-items: center; gap: 8px; font-size: 1.4em; }
+.doom-intro dl { margin: 0; padding: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.doom-intro dd { margin: 4px 0 0; }
+.doom-intro kbd { padding: 2px 4px; background: var(--r95-color-inputBackground); box-shadow: var(--r95-shadow-in); }

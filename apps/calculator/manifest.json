@@ -1,0 +1,11 @@
+{
+  "id": "calculator",
+  "name": "Calculator",
+  "description": "Perform arithmetic, percentage and memory operations with keyboard shortcuts",
+  "version": "1.0.7",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  }
+}

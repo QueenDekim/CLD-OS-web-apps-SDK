@@ -1,0 +1,76 @@
+import { createHash } from 'node:crypto';
+import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { zipSync } from 'fflate';
+import { build, createServer } from 'vite';
+
+export async function readManifest(directory) {
+  const app = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
+  if (!app || app.runtime !== 2 || typeof app.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(app.id)
+    || typeof app.version !== 'string' || !/^\d{1,6}(\.\d{1,6}){2}$/.test(app.version)
+    || typeof app.name !== 'string' || !app.name.trim() || app.name.length > 100
+    || typeof app.description !== 'string' || app.description.length > 500) {
+    throw new Error('Invalid runtime-2 app manifest');
+  }
+  const { author, permissions } = app;
+  if (!author || typeof author.name !== 'string' || !author.name.trim() || author.name.length > 100
+    || /[\u0000-\u001f]/.test(author.name) || typeof author.url !== 'string' || author.url.length > 512
+    || !author.url.startsWith('https://') || /[\s\\]/.test(author.url)) throw new Error('Set author.name and an HTTPS profile URL');
+  const url = new URL(author.url);
+  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password || url.search || url.hash
+    || !url.pathname || url.pathname === '/') throw new Error('Use an HTTPS profile URL without credentials, query or fragment');
+  if (permissions !== undefined && (!Array.isArray(permissions) || permissions.length > 1
+    || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
+  return app;
+}
+
+const viteOptions = root => ({
+  configFile: false, root, base: './', resolve: { dedupe: ['react', 'react-dom'] },
+});
+
+export async function developApp(directory) {
+  await readManifest(directory);
+  const server = await createServer({ ...viteOptions(directory), server: { host: '127.0.0.1' } });
+  await server.listen();
+  server.printUrls();
+}
+
+export async function buildApp(directory, output) {
+  const app = await readManifest(directory);
+  const rel = relative(output, directory);
+  if (!rel || (!isAbsolute(rel) && !rel.startsWith('..'))) throw new Error('Use a build directory separate from source files');
+  const pages = (await readdir(directory, { withFileTypes: true }))
+    .filter(entry => entry.isFile() && entry.name.endsWith('.html')).map(entry => join(directory, entry.name));
+  if (!pages.includes(join(directory, 'index.html'))) throw new Error('Expected index.html');
+  await build({ ...viteOptions(directory), build: { outDir: output, emptyOutDir: true, rollupOptions: {
+    input: pages, treeshake: { moduleSideEffects: id => !id.replaceAll('\\', '/').includes('/node_modules/@react95/icons/esm/') },
+  } } });
+  await writeFile(join(output, 'manifest.json'), JSON.stringify(app, null, 2) + '\n');
+}
+
+export async function packApp(directory, output) {
+  const app = await readManifest(directory);
+  const entry = await lstat(join(directory, 'index.html'));
+  if (!entry.isFile()) throw new Error('Expected an index.html');
+  const files = Object.create(null);
+  let expanded = 0;
+  let count = 0;
+  async function collect(folder, prefix) {
+    for (const item of (await readdir(folder, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+      if (item.name.startsWith('.') || item.name.includes('\\')) throw new Error('Invalid package path: ' + item.name);
+      const path = join(folder, item.name);
+      if (item.isDirectory()) await collect(path, prefix + item.name + '/');
+      else if (item.isFile()) {
+        expanded += (await lstat(path)).size;
+        if (++count > 4096 || expanded > 256 * 1024 * 1024) throw new Error('Package exceeds expanded size or file limit');
+        files[prefix + item.name] = await readFile(path);
+      } else throw new Error('Unsupported package entry: ' + item.name);
+    }
+  }
+  await collect(directory, '');
+  const archive = zipSync(files, { level: 6, mtime: new Date(1980, 0, 1) });
+  if (archive.length > 128 * 1024 * 1024) throw new Error('Archive exceeds 128 MiB');
+  const target = resolve(output || `${app.id}-${app.version}.zip`);
+  await writeFile(target, archive, { flag: 'wx' });
+  return { ...app, file: target, bytes: archive.length, sha256: createHash('sha256').update(archive).digest('hex') };
+}

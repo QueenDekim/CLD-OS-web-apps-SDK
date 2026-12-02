@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px Tahoma, sans-serif; }
+.player { display: grid; grid-template-rows: minmax(40px, 1fr) auto auto auto; gap: 6px; padding: 8px; height: 100dvh; background: #c6c6c6; }
+.player video { background: #101418; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.controls, .timeline, .sound { display: flex; gap: 6px; align-items: center; }
+.controls { flex-wrap: wrap; }
+.controls button { width: 34px; min-width: 34px; min-height: 29px; padding: 3px; display: grid; place-items: center; }
+.controls button[aria-pressed='true'] { box-shadow: inset 1px 1px #777; }
+.sound { margin-inline-start: auto; }
+.glyph { display: inline-block; }
+.glyph.play { width: 0; height: 0; border-block: 7px solid transparent; border-left: 11px solid currentColor; }
+.glyph.pause { width: 11px; height: 13px; border-inline: 4px solid currentColor; }
+.glyph.stop { width: 11px; height: 11px; background: currentColor; }
+.glyph.rewind, .glyph.forward { display: inline-flex; }
+.glyph.rewind::before, .glyph.rewind::after, .glyph.forward::before, .glyph.forward::after { content: ''; border-block: 5px solid transparent; }
+.glyph.rewind::before, .glyph.rewind::after { border-right: 7px solid currentColor; }
+.glyph.forward::before, .glyph.forward::after { border-left: 7px solid currentColor; }
+.timeline input { flex: 1; min-width: 40px; }
+.controls input { width: min(130px, 22vw); }
+.status { min-height: 23px; padding: 4px; border: 1px inset #e8e8e8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:root[data-theme='dark'] .player { background: #292b32; color: #f0f0f1; }
+.player-menu { position: fixed; z-index: 10; min-width: 170px; padding: 2px; text-align: start; }

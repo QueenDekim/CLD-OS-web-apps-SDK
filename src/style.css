@@ -1,0 +1,15 @@
+html, body, #root { min-width: 0; height: 100%; }
+body { font: var(--app-font-size, 13px)/1.4 Tahoma, sans-serif; color: var(--r95-color-materialText); }
+button, input, textarea { font-size: inherit; }
+.standard-app { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; overflow: auto;
+  padding: 7px; background: var(--r95-color-material); }
+.app-toolbar { display: flex; flex-wrap: wrap; flex: none; gap: 5px; align-items: center; }
+.app-toolbar label { display: inline-flex; gap: 5px; align-items: center; }
+.tool-button { display: inline-grid; place-items: center; min-width: 29px; min-height: 28px; padding: 3px 5px; }
+.tool-icon { width: var(--app-icon-size, 18px); height: var(--app-icon-size, 18px); }
+.app-status { flex: none; min-height: 24px; padding: 3px 6px; overflow-wrap: anywhere;
+  box-shadow: var(--r95-shadow-in); }
+.app-modal-backdrop { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; padding: 10px;
+  background: #0006; }
+.app-modal-backdrop [role=alertdialog] { width: min(340px, 100%); padding: 3px; background: var(--r95-color-material); }
+.app-modal-backdrop p { margin: 12px 8px; }

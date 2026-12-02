@@ -1,0 +1,14 @@
+{
+  "id": "doom",
+  "name": "DOOM",
+  "description": "Play Knee-Deep in the Dead, the original shareware episode, with the wasm-doom browser port",
+  "version": "1.2.3",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  },
+  "permissions": [
+    "documents"
+  ]
+}

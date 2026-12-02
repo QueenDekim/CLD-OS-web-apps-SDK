@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CLD/OS application manifest",
+  "type": "object",
+  "required": ["id", "name", "description", "version", "runtime", "author"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 500 },
+    "version": { "type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){2}$" },
+    "runtime": { "const": 2 },
+    "author": {
+      "type": "object",
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 512 }
+      }
+    },
+    "permissions": { "type": "array", "uniqueItems": true, "items": { "enum": ["documents"] } }
+  }
+}

@@ -1,0 +1,4 @@
+.notepad-app .notepad-text { flex: 1; width: 100%; min-height: 70px; resize: none; padding: 6px 8px; font: 1.06em/1.45 Consolas, monospace; }
+.notepad-find input { flex: 1; min-width: 80px; }
+.notepad-status { display: flex; justify-content: space-between; gap: 8px; }
+.notepad-status span:last-child { text-align: right; }

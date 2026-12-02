@@ -1,0 +1,14 @@
+{
+  "id": "binary-editor",
+  "name": "Binary Editor",
+  "description": "Edit bytes in hexadecimal, open and save host files, and inspect executable code using objdump",
+  "version": "1.2.3",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  },
+  "permissions": [
+    "documents"
+  ]
+}

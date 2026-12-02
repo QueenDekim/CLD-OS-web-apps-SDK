@@ -1,0 +1,11 @@
+{
+  "id": "character-map",
+  "name": "Character Map",
+  "description": "Browse Unicode characters and host fonts, and copy characters to the clipboard",
+  "version": "1.0.9",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  }
+}

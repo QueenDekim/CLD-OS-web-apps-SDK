@@ -1,0 +1,26 @@
+.docker-app { position: relative; height: 100%; display: flex; flex-direction: column; min-width: 0; gap: 4px;
+  padding: 4px; background: var(--r95-color-material); }
+.docker-toolbar, .docker-actions, .docker-inspect, .docker-lifecycle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.docker-mode, .docker-refresh { display: inline-flex; align-items: center; gap: 4px; }
+.docker-mode { min-height: 30px; }
+.docker-toolbar button[aria-pressed=true], .docker-inspect button[aria-pressed=true] { box-shadow: var(--r95-shadow-in); }
+.docker-actions input { width: min(100%, 165px); }
+.docker-catalog, .docker-output { min-height: 65px; overflow: auto; background: var(--r95-color-inputBackground);
+  color: var(--r95-color-inputText, var(--r95-color-materialText)); }
+.docker-catalog { flex: 3; }
+.docker-catalog table { border-spacing: 0; text-align: left; width: 100%; }
+.docker-catalog th { position: sticky; top: 0; z-index: 1; padding: 2px 4px; white-space: nowrap; font-weight: normal;
+  background: var(--r95-color-material); color: var(--r95-color-materialText); box-shadow: var(--r95-shadow-out); }
+.docker-catalog td { padding: 2px 4px; overflow-wrap: anywhere; }
+.docker-catalog[data-docker-view='images'] td:nth-child(3) { white-space: nowrap; }
+.docker-catalog tr:has(td) { cursor: pointer; }
+.docker-catalog .active { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
+.docker-catalog td button { background: none; color: inherit; border: 0; font: inherit; text-align: left; padding: 0; cursor: pointer; }
+.docker-controls { padding: 3px 6px 6px; display: grid; min-width: 0; gap: 4px; }
+.docker-output { flex: 2; }
+.docker-output header { position: sticky; top: 0; padding: 2px 6px; background: var(--r95-color-material); color: var(--r95-color-materialText); }
+.docker-output dl, .docker-output pre, .docker-output p, .docker-catalog p { margin: 4px 8px; }
+.docker-output dl div { display: grid; grid-template-columns: minmax(85px, .33fr) minmax(0, 1fr); gap: 8px; padding: 2px 0; }
+.docker-output dt { font-weight: bold; }
+.docker-output dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.docker-output pre { white-space: pre; user-select: text; }

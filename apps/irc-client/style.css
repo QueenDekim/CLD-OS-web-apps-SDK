@@ -1,0 +1,5 @@
+.irc-app { display: flex; flex-direction: column; gap: 5px; height: 100%; padding: 6px; }
+.irc-controls { display: flex; flex-wrap: wrap; gap: 5px; }
+.irc-controls input { min-width: 80px; }
+.irc-controls input:first-child, .irc-message { flex: 1; }
+.irc-history { flex: 1; overflow: auto; min-height: 50px; padding: 5px; background: var(--r95-color-inputBackground, white); overflow-wrap: anywhere; user-select: text; }

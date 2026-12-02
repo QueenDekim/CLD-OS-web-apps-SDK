@@ -1,0 +1,9 @@
+.clock-face { width: 100%; flex: 1; display: grid; justify-items: center; align-content: center;
+  gap: 4px; padding: 8px; min-height: 67px; box-shadow: var(--r95-shadow-input); background: var(--r95-color-inputBackground); }
+.clock-face output { font: bold clamp(23px, 8vw, 52px)/1.1 Consolas, monospace; font-variant-numeric: tabular-nums; }
+.clock-tabs, .clock-actions { justify-content: center; }
+.clock-tabs { margin-bottom: -6px; }
+.clock-tabs + [role=tabpanel] { display: flex; flex: 1; min-height: 0; padding: 4px; }
+.clock-content { width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+.clock-actions input { width: 4.5em; }
+.clock-done { text-align: center; }

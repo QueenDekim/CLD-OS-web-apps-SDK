@@ -1,0 +1,45 @@
+.config-app { position: relative; height: 100%; min-width: 0; display: flex; flex-direction: column; gap: 5px;
+  padding: 5px; background: var(--r95-color-material); }
+.config-toolbar, .config-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.config-toolbar button, .config-detail > button { display: inline-flex; align-items: center; gap: 4px; }
+.config-toolbar input { flex: 1; min-width: min(135px, 100%); }
+.config-toolbar select { padding-inline-end: var(--r95-space-22); }
+.config-workspace { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 6px; flex: 1; min-height: 0; }
+.config-applications, .config-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.config-detail > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.config-list { flex: 1; min-height: 0; min-width: 0; overflow: auto; background: var(--r95-color-inputBackground); }
+.config-list p { margin: 6px; }
+.config-list table { width: 100%; border-spacing: 0; table-layout: fixed; text-align: left; }
+.config-list :is(th,td) { padding: 3px 5px; overflow-wrap: anywhere; }
+.config-list th { position: sticky; top: 0; background: var(--r95-color-material); box-shadow: var(--r95-shadow-out); }
+.config-list th:last-child { width: 39%; }
+.config-list button { width: 100%; border: 0; color: inherit; background: transparent; font: inherit;
+  text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.config-list .selected { color: var(--r95-color-headerText); background: var(--r95-color-headerBackground); }
+.config-files { flex: 0 1 auto; max-height: 38%; min-height: 32px; padding: 3px; }
+.config-files button { display: block; padding: 3px; }
+.config-pages { justify-content: space-between; }
+.config-code { display: flex; flex: 1; min-height: 55px; min-width: 0; overflow: hidden; padding: 2px;
+  background: var(--r95-color-inputBackground); color: var(--r95-color-inputText, var(--r95-color-materialText)); }
+.config-gutter { flex: none; overflow: hidden; background: var(--r95-color-material); text-align: right; }
+.config-code :is(pre, textarea) { font: 12px/18px monospace; margin: 0; padding: 3px 6px; tab-size: 4;
+  white-space: pre; overflow-wrap: normal; letter-spacing: 0; }
+.config-code-body { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.config-code-body pre { position: absolute; inset: 0; pointer-events: none; }
+.config-code-body textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: auto;
+  background: transparent; color: transparent; caret-color: var(--r95-color-inputText, var(--r95-color-materialText));
+  border: 0; box-shadow: none; }
+.config-code-body textarea::selection { color: transparent; background: #4d86db70; }
+.config-highlight .hljs-comment { color: #487452; }
+.config-highlight :is(.hljs-string, .hljs-regexp) { color: #a1421d; }
+.config-highlight :is(.hljs-keyword, .hljs-literal, .hljs-section, .hljs-tag) { color: #613ea0; }
+.config-highlight :is(.hljs-attr, .hljs-attribute, .hljs-name, .hljs-variable) { color: #134d9c; }
+.config-highlight :is(.hljs-number, .hljs-symbol) { color: #965313; }
+:root[data-theme='dark'] .config-highlight .hljs-comment { color: #9cc996; }
+:root[data-theme='dark'] .config-highlight :is(.hljs-string, .hljs-regexp, .hljs-number, .hljs-symbol) { color: #f4b882; }
+:root[data-theme='dark'] .config-highlight :is(.hljs-keyword, .hljs-literal, .hljs-section, .hljs-tag) { color: #d9b3ff; }
+:root[data-theme='dark'] .config-highlight :is(.hljs-attr, .hljs-attribute, .hljs-name, .hljs-variable) { color: #a6cfff; }
+.config-detail > button { align-self: end; }
+@media (max-width: 400px) {
+  .config-workspace { grid-template: minmax(80px, .8fr) minmax(0, 1.2fr) / minmax(0, 1fr); overflow: auto; }
+}

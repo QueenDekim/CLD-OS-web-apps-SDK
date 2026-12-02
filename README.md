@@ -1,0 +1,73 @@
+# CLD/OS Web Apps SDK
+
+Build browser applications that install from a ZIP and run from a CLD/OS host. This repository includes the SDK and the source of the public app catalog.
+
+## Create an application
+
+With Node.js 22 or later, run:
+
+```sh
+npx --package 'github:QueenDekim/CLD-OS-web-apps-SDK#v1.0.0' cld-app create my-app https://github.com/YOUR_USERNAME
+cd my-app
+npm install
+npm run dev
+npm run build
+npm run pack
+```
+
+`dev` runs the application on loopback. CLD/OS integration is available when the built application runs inside the desktop. `pack` writes `my-app-1.0.0.zip` and prints the package size and SHA-256 digest. Keep application assets inside the project and reference them with relative URLs so the host can serve the package from its versioned path.
+
+## Manifest
+
+```json
+{
+  "id": "my-app",
+  "name": "My App",
+  "description": "A CLD/OS desktop application",
+  "version": "1.0.0",
+  "runtime": 2,
+  "author": {
+    "name": "Your name",
+    "url": "https://github.com/YOUR_USERNAME"
+  }
+}
+```
+
+Give each application a stable, lowercase ID and bump its version for each catalog release. The author name and HTTPS profile link appear in the Store. [Manifest schema](manifest.schema.json)
+
+Set `"permissions": ["documents"]` to request access to the CLD/OS file picker. An application can read or save a document of up to 4 MiB after the user selects it in Explorer.
+
+## Integrate with CLD/OS
+
+```tsx
+import { useAppState, useShell } from '@cld-os/web-apps-sdk';
+import { Button } from '@react95/core/Button';
+
+export function App() {
+  const { t } = useShell();
+  const [count, setCount] = useAppState('count', 0);
+
+  return <Button onClick={() => setCount(count + 1)}>
+    {t('Нажатия', 'Clicks')} {count}
+  </Button>;
+}
+```
+
+- `useShell()` provides language, theme, audio settings, the signed-in player profile and document picker requests.
+- `useAppState(key, initial)` reads and writes JSON state for the current desktop window.
+- `listenToShell()` and `postToShell()` expose the desktop message channel for integrations such as media playback. Use the `@cld-os/web-apps-sdk/bridge` entry point to import these functions without the SDK stylesheet.
+- `FileBar`, `DiscardDialog` and `useFollowTail()` provide common document commands, unsaved-change confirmation and live log scrolling.
+- `useHostRequest()` supports capabilities that the desktop grants to specific administration apps. Access is checked by the host.
+
+See [Calculator](apps/calculator), [Notepad](apps/notepad) and [Media Player](apps/media-player) for complete examples.
+
+## Build the catalog apps
+
+```sh
+npm ci
+npm run check
+npm test
+npm run build:apps -- calculator notepad
+```
+
+Build outputs go to `build/<app-id>`. Omit the IDs to build every application in the checkout. Internet Radio accepts a public Radio Browser JSON export through `CLD_RADIO_DATA`. Its build can also retrieve a snapshot from Radio Browser. [Catalog build](tools/build-apps.mjs)

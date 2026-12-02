@@ -1,0 +1,11 @@
+{
+  "id": "internet-radio",
+  "name": "Internet Radio",
+  "description": "Listen to public radio streams and save your own HTTPS stations",
+  "version": "1.2.3",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  }
+}

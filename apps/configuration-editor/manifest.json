@@ -1,0 +1,11 @@
+{
+  "id": "configuration-editor",
+  "name": "Configuration Editor",
+  "description": "Find and edit package configuration files with syntax highlighting",
+  "version": "1.3.2",
+  "runtime": 2,
+  "author": {
+    "name": "QueenDekim",
+    "url": "https://github.com/QueenDekim"
+  }
+}

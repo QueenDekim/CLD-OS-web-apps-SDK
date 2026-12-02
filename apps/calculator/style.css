@@ -1,0 +1,7 @@
+.calculator-body { width: 100%; min-height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 6px; }
+.calculator-display { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 40px; padding: 4px 9px;
+  box-shadow: var(--r95-shadow-input); background: var(--r95-color-inputBackground); }
+.calculator-display output { min-width: 0; overflow-wrap: anywhere; font-family: Consolas, monospace; font-size: 1.65em; text-align: right; }
+.calculator-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.calculator-keys button { padding: 4px; min-height: 25px; font-size: 1.14em; }
+.calculator-equals { grid-row: span 2; }

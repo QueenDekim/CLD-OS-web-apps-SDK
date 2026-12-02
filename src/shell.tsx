@@ -1,0 +1,121 @@
+import { listenToShell, postToShell } from './session-state.js';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { Button } from '@react95/core/Button';
+import { Frame } from '@react95/core/Frame';
+import { Modal } from '@react95/core/Modal';
+import { TitleBar } from '@react95/core/TitleBar';
+import { New } from '@react95/icons/New';
+import { FolderOpen } from '@react95/icons/FolderOpen';
+import { Save } from '@react95/icons/Save';
+import { tokens as dark } from '@react95/core/themes/tokens/modernDark';
+import { relayKeyboardLayout, shellOrigin } from './session-state.js';
+import '@react95/core/GlobalStyle';
+import '@react95/core/themes/win95.css';
+import './style.css';
+
+export type DocumentResult = { id: string; name?: string; path?: string; contents?: ArrayBuffer; error?: string };
+export type DocumentRequest = { action: 'open' } | { action: 'save'; name: string; contents: ArrayBuffer };
+type Language = 'ru' | 'en';
+export type Translation = (ru: string, en: string) => string;
+export { shellOrigin, useAppState } from './session-state.js';
+
+export const documentLimit = 4 * 1024 * 1024;
+
+export function useShell() {
+  const [language, setLanguage] = useState<Language>('ru');
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [audio, setAudio] = useState({ volume: 100, muted: false });
+  const [player, setPlayer] = useState<{ id: string; name: string } | null | undefined>(shellOrigin ? undefined : null);
+  const pending = useRef<{ id: string; resolve: (value: DocumentResult) => void }>();
+  useEffect(() => {
+    if (!shellOrigin) return;
+    function receive(event: MessageEvent) {
+      if (event.origin !== shellOrigin || event.source !== window.parent) return;
+      const { kind, language, theme, text, icons, audio, id, player } = event.data ?? {};
+      if (kind === 'cld:settings') {
+        const locale = language === 'en' ? 'en' : 'ru';
+        setLanguage(locale);
+        setConnected(true);
+        if (!Object.hasOwn(event.data, 'player')) setPlayer(null);
+        else if (player === null || (typeof player?.id === 'string' && /^[a-f0-9]{64}$/.test(player.id) && typeof player.name === 'string'))
+          setPlayer(player);
+        if (typeof audio?.volume === 'number' && audio.volume >= 0 && audio.volume <= 100)
+          setAudio({ volume: audio.volume, muted: audio.muted === true });
+        const root = document.documentElement;
+        root.lang = locale;
+        root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        root.style.setProperty('--app-font-size', `${(Number(text) || 100) * .13}px`);
+        root.style.setProperty('--app-icon-size', `${(Number(icons) || 100) * .18}px`);
+        for (const [group, values] of [['color', dark.colors], ['shadow', dark.shadows]] as const) {
+          for (const [name, value] of Object.entries(values)) {
+            const variable = `--r95-${group}-${name}`;
+            if (theme === 'dark') root.style.setProperty(variable, String(value));
+            else root.style.removeProperty(variable);
+          }
+        }
+      }
+      if (kind === 'cld:document-result' && pending.current && pending.current.id === id) {
+        pending.current.resolve(event.data);
+        pending.current = undefined;
+        setBusy(false);
+      }
+    }
+    const stop = listenToShell(receive);
+    const stopKeyboard = relayKeyboardLayout();
+    postToShell({ kind: 'cld:ready' }, shellOrigin);
+    return () => {
+      stop();
+      stopKeyboard?.();
+      if (pending.current) {
+        pending.current.resolve({ id: pending.current.id, error: 'Window closed' });
+        pending.current = undefined;
+      }
+    };
+  }, []);
+
+  function documentRequest(request: DocumentRequest, transfers: Transferable[] = []) {
+    const origin = shellOrigin;
+    if (!connected || !origin || pending.current) return Promise.resolve(undefined);
+    const id = crypto.randomUUID();
+    return new Promise<DocumentResult>(resolve => {
+      pending.current = { id, resolve };
+      setBusy(true);
+      postToShell({ kind: 'cld:document', id, ...request }, origin, transfers);
+    });
+  }
+  const t: Translation = (ru, en) => language === 'en' ? en : ru;
+  return { t, language, busy, connected, audio, player, documentRequest };
+}
+
+export function FileBar({ t, enabled, busy, onNew, onOpen, onSave, children }: {
+  t: Translation; enabled: boolean; busy: boolean; onNew: () => void; onOpen: () => void; onSave: () => void; children?: ReactNode;
+}) {
+  const commands = [
+    { icon: New, label: t('Новый', 'New'), action: onNew, disabled: busy },
+    { icon: FolderOpen, label: t('Открыть…', 'Open…'), action: onOpen, disabled: busy || !enabled },
+    { icon: Save, label: t('Сохранить как…', 'Save As…'), action: onSave, disabled: busy || !enabled },
+  ];
+  return <Frame className="app-toolbar" role="toolbar" aria-label={t('Файл', 'File')}>
+    {commands.map(({ icon: Icon, label, action, disabled }) => <Button key={label} className="tool-button" title={label} aria-label={label}
+      onClick={action} disabled={disabled}><Icon aria-hidden="true" className="tool-icon"/></Button>)}
+    {children}
+  </Frame>;
+}
+
+export function DiscardDialog({ t, accept, cancel }: { t: Translation; accept: () => void; cancel: () => void }) {
+  return <Frame className="app-modal-backdrop" onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => { if (event.key === 'Escape') cancel(); }}>
+    <Modal role="alertdialog" aria-modal="true" aria-label={t('Несохранённые изменения', 'Unsaved changes')} hasWindowButton={false}
+      title={t('Несохранённые изменения', 'Unsaved changes')} dragOptions={{ disabled: true }}
+      titleBarOptions={<TitleBar.Close aria-label={t('Закрыть', 'Close')} onClick={cancel}/>}>
+      <Modal.Content>
+        <p>{t('Отбросить несохранённые изменения?', 'Discard unsaved changes?')}</p>
+        <Frame className="app-toolbar">
+          <Button onClick={accept}>{t('Отбросить', 'Discard')}</Button>
+          <Button autoFocus onClick={cancel}>{t('Отмена', 'Cancel')}</Button>
+        </Frame>
+      </Modal.Content>
+    </Modal>
+  </Frame>;
+}

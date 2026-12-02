@@ -1,0 +1,5 @@
+.model-app { padding: 5px; height: 100%; display: flex; flex-direction: column; gap: 5px; }
+.model-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.model-toolbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-canvas { flex: 1; min-height: 0; overflow: hidden; }
+.model-canvas canvas { display: block; }

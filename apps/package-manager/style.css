@@ -1,0 +1,11 @@
+.packages-window .app-toolbar > input { flex: 1; min-width: min(135px, 100%); }
+.package-tabs + [role='tabpanel'] { display: flex; flex: 1; min-height: 60px; min-width: 0; padding: 3px; }
+.package-rows, .package-output { overflow: auto; min-width: 0; background: var(--r95-color-inputBackground); }
+.package-rows { flex: 1; }
+.package-rows table { width: 100%; border-spacing: 0; text-align: left; }
+.package-rows th, .package-rows td { padding: 2px 5px; overflow-wrap: anywhere; }
+.package-rows th { background: var(--r95-color-material); box-shadow: var(--r95-shadow-out); }
+.package-rows tr.selected { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
+.package-rows td button { width: 100%; cursor: pointer; background: transparent; text-align: left; color: inherit; border: 0; font: inherit; }
+.package-output { min-height: 30px; max-height: 145px; }
+.package-output pre { padding: 6px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

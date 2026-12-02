@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+*.tgz
+__pycache__/
+/apps/firewall-manager/
+/apps/mail-server/
+/apps/qemu-manager/
+/apps/samba-dc/
+/apps/server-services/
+/apps/_shared/administration.tsx
+/apps/_shared/administration.css

@@ -1,0 +1,10 @@
+.charmap-grid { min-height: 95px; flex: 1; overflow: auto; display: grid; align-content: start; gap: 3px;
+  grid-template-columns: repeat(auto-fill, minmax(29px, 1fr)); padding: 4px;
+  background: var(--r95-color-inputBackground); box-shadow: var(--r95-shadow-input); }
+.charmap-grid button { padding: 2px; min-height: 28px; font: 16px/1.3 'Segoe UI Symbol', Tahoma, sans-serif; }
+.charmap-grid [aria-pressed=true] { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
+.charmap-groups { flex-wrap: wrap; margin-bottom: -6px; }
+.charmap-groups + [role=tabpanel] { display: flex; flex: 1; min-height: 0; padding: 4px; }
+.charmap-groups + [role=tabpanel] .charmap-grid { min-height: 0; }
+.charmap-actions input { flex: 1; min-width: 65px; }
+.charmap-font { min-width: 0; max-width: min(85%, 340px); }

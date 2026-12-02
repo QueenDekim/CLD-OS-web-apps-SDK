@@ -1,0 +1,13 @@
+.association-search input { flex: 1; min-width: 130px; }
+.association-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); flex: 1; gap: 7px; min-height: 0; }
+.association-type-list { min-height: 0; overflow: auto; padding: 3px; box-shadow: var(--r95-shadow-in);
+  background: var(--r95-color-canvas); }
+.association-type-list button { display: grid; width: 100%; text-align: start; padding: 4px 6px; white-space: normal;
+  overflow-wrap: anywhere; box-shadow: none; background: var(--r95-color-canvas); color: var(--r95-color-canvasText); }
+.association-type-list button[aria-pressed='true'] { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
+.association-details { min-inline-size: 0; margin: 0; overflow: auto; }
+.association-fields { display: grid; gap: 6px; padding: 5px; overflow-wrap: anywhere; }
+.association-fields button { justify-self: end; }
+@media (max-width: 440px) {
+  .association-body { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 1fr) auto; }
+}

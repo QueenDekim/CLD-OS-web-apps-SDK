@@ -1,0 +1,6 @@
+.plot-app { height: 100%; display: flex; flex-direction: column; gap: 5px; padding: 5px; }
+.plot-app canvas { display: block; min-height: 32px; flex: 1; width: 100%; }
+.plot-input { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.plot-input > input { flex: 1; }
+.plot-input label { display: flex; align-items: center; gap: 4px; }
+.plot-input label input { width: 64px; }
