@@ -23,6 +23,15 @@ export async function readManifest(directory) {
     || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
   if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))
     throw new Error('A media handler requires document permission');
+  if ('icon' in app && (typeof app.icon !== 'string' || app.icon.length > 16000
+    || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(app.icon)))
+    throw new Error('Use a PNG data URL for the app icon');
+  if ('webUrl' in app) {
+    if (typeof app.webUrl !== 'string' || !app.webUrl.startsWith('https://') || app.webUrl.length > 512
+      || /[\s\\\x00-\x1f]/.test(app.webUrl) || permissions?.length) throw new Error('Invalid HTTPS web shortcut');
+    const target = new URL(app.webUrl);
+    if (target.username || target.password || target.port === '0') throw new Error('Invalid HTTPS web shortcut');
+  }
   return app;
 }
 

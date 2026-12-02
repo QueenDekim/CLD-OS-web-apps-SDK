@@ -49,3 +49,16 @@ test('a media handler declares document permission', async context => {
   await writeFile(path, JSON.stringify(player));
   assert.deepEqual(await readManifest(root), player);
 });
+
+test('a web shortcut uses a standalone HTTPS address and no document permission', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'manifest.json');
+  const shortcut = { ...manifest, webUrl: 'https://example.org/game/', icon: 'data:image/png;base64,iVBORw0KGgo=' };
+  await writeFile(path, JSON.stringify(shortcut));
+  assert.deepEqual(await readManifest(root), shortcut);
+  for (const fields of [{ webUrl: 'http://example.org/' }, { permissions: ['documents'] }, { icon: 'data:image/svg+xml,<svg/>' }]) {
+    await writeFile(path, JSON.stringify({ ...shortcut, ...fields }));
+    await assert.rejects(readManifest(root));
+  }
+});

@@ -18,12 +18,15 @@
       }
     },
     "permissions": { "type": "array", "uniqueItems": true, "items": { "enum": ["documents"] } },
-    "mediaHandler": { "const": true }
+    "mediaHandler": { "const": true },
+    "icon": { "type": "string", "maxLength": 16000, "pattern": "^data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$" },
+    "webUrl": { "type": "string", "maxLength": 512, "format": "uri", "pattern": "^https://" }
   },
   "dependentSchemas": {
     "mediaHandler": {
       "required": ["permissions"],
       "properties": { "permissions": { "contains": { "const": "documents" } } }
-    }
+    },
+    "webUrl": { "properties": { "permissions": { "maxItems": 0 } } }
   }
 }

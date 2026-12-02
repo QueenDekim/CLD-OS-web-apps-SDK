@@ -8,6 +8,8 @@ export type AppManifest = {
   author: Author;
   permissions?: 'documents'[];
   mediaHandler?: true;
+  icon?: string;
+  webUrl?: string;
 };
 export type ShellSettings = {
   kind: 'cld:settings';
