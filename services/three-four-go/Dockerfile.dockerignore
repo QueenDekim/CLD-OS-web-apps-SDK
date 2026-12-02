@@ -1,0 +1,13 @@
+*
+!services/three-four-go/package.json
+!services/three-four-go/package-lock.json
+!services/three-four-go/wrangler.json
+!services/three-four-go/src/
+!services/three-four-go/src/*.ts
+!apps/three-four-go/game/net/protocol.ts
+!apps/three-four-go/game/net/tracks.ts
+!apps/three-four-go/game/data/tracks/
+!apps/three-four-go/game/data/tracks/*/
+!apps/three-four-go/game/data/tracks/*/track.json
+apps/three-four-go/game/data/tracks/**/*.png
+apps/three-four-go/game/data/tracks/**/*.webp

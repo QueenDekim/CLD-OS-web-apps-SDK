@@ -1,0 +1,18 @@
+3-4-Go! by lassedtu
+https://github.com/lassedtu
+https://github.com/lassedtu/playground-95/tree/3ff485bc5cf44d6557051f8492ea5e0eb11450e7/src/programs/three-four-go
+
+Backgrounds by Nasha, from Nasha's Parallax Worlds.
+Hill Climb uses Castle Town. Winterland uses Christmas Village.
+Beach Day uses Coast. Westico uses Prairie Railroad.
+https://nanasha.itch.io/nashas-parallax-worlds-free-castle-town-dungeon-gate
+https://nanasha.itch.io/nashas-parallax-worlds-free-christmas-village-frozen-lake
+https://nanasha.itch.io/nashas-parallax-worlds-free-forest-coast
+https://nanasha.itch.io/nashas-parallax-worlds-free-wild-west-town-prairie
+The backgrounds are included as part of the game under their original terms.
+
+Car sprites rendered from the free Low Poly Cars pack by Cosmo (CC0 1.0).
+https://cosmo-art.itch.io/low-poly-cars
+
+React95 components and icons by the React95 contributors (MIT).
+https://github.com/React95/React95

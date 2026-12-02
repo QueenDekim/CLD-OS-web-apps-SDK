@@ -1,0 +1,16 @@
+{
+  "name": "cld-three-four-go-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=neutral --target=es2022 --format=esm --external:cloudflare:workers --outfile=dist/worker.mjs",
+    "start": "workerd serve wrangler.json --socket-addr http=0.0.0.0:8787 --data-dir /var/lib/three-four-go"
+  },
+  "dependencies": {
+    "workerd": "1.20261201.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -61,6 +61,8 @@ export function App() {
 
 See [Calculator](apps/calculator), [Notepad](apps/notepad) and [Media Player](apps/media-player) for complete examples.
 
+[3-4-Go!](apps/three-four-go) shows how a port can use the SDK to store game settings and personal records.
+
 ## Build the catalog apps
 
 ```sh

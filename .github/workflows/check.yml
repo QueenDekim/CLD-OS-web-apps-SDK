@@ -26,3 +26,5 @@ jobs:
         run: |
           printf '[]\n' > "$RUNNER_TEMP/radio.json"
           CLD_RADIO_SNAPSHOT="$RUNNER_TEMP/radio.json" npm run build:apps
+      - run: npm --prefix services/three-four-go ci
+      - run: npm --prefix services/three-four-go run build

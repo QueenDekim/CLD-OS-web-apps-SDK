@@ -13,6 +13,7 @@ const selected = [...new Set(process.argv.slice(2))];
 for (const id of selected.length ? selected : known) {
   if (!known.includes(id)) throw new Error('Unknown app: ' + id);
   const directory = join(output, id);
+  if (id === 'three-four-go') await import('../apps/three-four-go/skies.mjs');
   await buildApp(join(apps, id), directory);
   if (id === 'doom') {
     await writeFile(join(directory, 'SOURCE.txt'),

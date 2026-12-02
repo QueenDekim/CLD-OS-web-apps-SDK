@@ -1,0 +1,33 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./game";
+
+@theme inline {
+  --color-win-navy: var(--r95-color-headerBackground, #000080);
+}
+
+body {
+  margin: 0;
+  background: var(--r95-color-material);
+}
+
+#root {
+  overflow: hidden;
+}
+
+[data-panel] {
+  overscroll-behavior: contain;
+}
+
+[role="menubar"] button {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+fieldset {
+  min-width: 0;
+}
