@@ -1,8 +1,29 @@
 import { createHash } from 'node:crypto';
-import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { zipSync } from 'fflate';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { build, createServer } from 'vite';
+
+const iconName = /^[A-Z][A-Za-z0-9]{0,63}$/;
+const iconPath = /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.png$/;
+const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
+const maxIconBytes = 128 * 1024;
+
+async function renderIcon(name) {
+  const module = await import(`@react95/icons/${name}`).catch(error => {
+    throw new Error(`Unknown React95 icon: ${name}`, { cause: error });
+  });
+  const svg = renderToStaticMarkup(createElement(module[name]));
+  if (!svg.startsWith('<svg ') || Buffer.byteLength(svg) > maxIconBytes) throw new Error(`Invalid React95 icon: ${name}`);
+  return svg;
+}
+
+function verifyPng(bytes, path) {
+  if (!bytes || bytes.length > maxIconBytes || !bytes.subarray(0, 8).equals(pngSignature))
+    throw new Error(`Expected a PNG icon up to 128 KiB at ${path}`);
+}
 
 export async function readManifest(directory) {
   const app = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
@@ -23,9 +44,9 @@ export async function readManifest(directory) {
     || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
   if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))
     throw new Error('A media handler requires document permission');
-  if ('icon' in app && (typeof app.icon !== 'string' || app.icon.length > 16000
-    || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(app.icon)))
-    throw new Error('Use a PNG data URL for the app icon');
+  if ('icon' in app && (typeof app.icon !== 'string' || app.icon.length > 255
+    || (!iconName.test(app.icon) && !iconPath.test(app.icon))))
+    throw new Error('Use a package-relative PNG path or a React95 icon name');
   if ('webUrl' in app) {
     if (typeof app.webUrl !== 'string' || !app.webUrl.startsWith('https://') || app.webUrl.length > 512
       || /[\s\\\x00-\x1f]/.test(app.webUrl) || permissions?.length) throw new Error('Invalid HTTPS web shortcut');
@@ -56,6 +77,15 @@ export async function buildApp(directory, output) {
   await build({ ...viteOptions(directory), build: { outDir: output, emptyOutDir: true, rollupOptions: {
     input: pages, treeshake: { moduleSideEffects: id => !id.replaceAll('\\', '/').includes('/node_modules/@react95/icons/esm/') },
   } } });
+  if (app.icon) {
+    if (iconName.test(app.icon)) {
+      const iconsDirectory = join(output, 'react95-icons');
+      await mkdir(iconsDirectory, { recursive: true });
+      await writeFile(join(iconsDirectory, `${app.icon}.svg`), await renderIcon(app.icon));
+    } else {
+      verifyPng(await readFile(join(output, app.icon)), app.icon);
+    }
+  }
   await writeFile(join(output, 'manifest.json'), JSON.stringify(app, null, 2) + '\n');
 }
 
@@ -79,6 +109,16 @@ export async function packApp(directory, output) {
     }
   }
   await collect(directory, '');
+  if (app.icon && iconName.test(app.icon)) {
+    const path = `react95-icons/${app.icon}.svg`;
+    const rendered = Buffer.from(await renderIcon(app.icon));
+    if (!files[path] && ++count > 4096) throw new Error('Package exceeds file limit');
+    if (expanded - (files[path]?.length ?? 0) + rendered.length > 256 * 1024 * 1024)
+      throw new Error('Package exceeds expanded size limit');
+    files[path] = rendered;
+  } else if (app.icon) {
+    verifyPng(files[app.icon], app.icon);
+  }
   const archive = zipSync(files, { level: 6, mtime: new Date(1980, 0, 1) });
   if (archive.length > 128 * 1024 * 1024) throw new Error('Archive exceeds 128 MiB');
   const target = resolve(output || `${app.id}-${app.version}.zip`);

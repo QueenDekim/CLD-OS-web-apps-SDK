@@ -54,11 +54,24 @@ test('a web shortcut uses a standalone HTTPS address and no document permission'
   const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   const path = join(root, 'manifest.json');
-  const shortcut = { ...manifest, webUrl: 'https://example.org/game/', icon: 'data:image/png;base64,iVBORw0KGgo=' };
+  const shortcut = { ...manifest, webUrl: 'https://example.org/game/', icon: 'icons/favicon.png' };
   await writeFile(path, JSON.stringify(shortcut));
   assert.deepEqual(await readManifest(root), shortcut);
-  for (const fields of [{ webUrl: 'http://example.org/' }, { permissions: ['documents'] }, { icon: 'data:image/svg+xml,<svg/>' }]) {
+  for (const fields of [{ webUrl: 'http://example.org/' }, { permissions: ['documents'] },
+    { icon: 'data:image/png;base64,iVBORw0KGgo=' }, { icon: '../outside.png' }, { icon: '/favicon.png' }]) {
     await writeFile(path, JSON.stringify({ ...shortcut, ...fields }));
     await assert.rejects(readManifest(root));
   }
+});
+
+test('named app icons are packaged from React95', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(join(root, 'index.html'), '<title>Example</title>');
+  await writeFile(join(root, 'manifest.json'), JSON.stringify({ ...manifest, icon: 'Winmine1' }));
+  const release = await packApp(root, root + '.zip');
+  context.after(() => rm(release.file));
+  const bundle = unzipSync(await readFile(release.file));
+  assert.equal(JSON.parse(strFromU8(bundle['manifest.json'])).icon, 'Winmine1');
+  assert.match(strFromU8(bundle['react95-icons/Winmine1.svg']), /^<svg /);
 });
