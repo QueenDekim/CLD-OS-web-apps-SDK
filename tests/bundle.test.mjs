@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { strFromU8, unzipSync } from 'fflate';
-import { packApp, readManifest } from '../tools/bundle.mjs';
+import { buildApp, packApp, readManifest } from '../tools/bundle.mjs';
 
 const manifest = {
   id: 'example', name: 'Example', description: '', version: '1.0.0', runtime: 2,
@@ -77,4 +77,27 @@ test('named app icons are packaged from React95', async context => {
   const bundle = unzipSync(await readFile(release.file));
   assert.equal(JSON.parse(strFromU8(bundle['manifest.json'])).icon, 'Winmine1');
   assert.match(strFromU8(bundle['react95-icons/Winmine1.svg']), /^<svg /);
+});
+
+test('build resolves PNG icons relative to the manifest', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, 'app');
+  const output = join(root, 'dist');
+  const icon = 'icons/app.png';
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jfssAAAAASUVORK5CYII=', 'base64');
+  await mkdir(join(source, 'public', 'icons'), { recursive: true });
+  await writeFile(join(source, 'index.html'), '<title>Example</title>');
+  await writeFile(join(source, 'manifest.json'), JSON.stringify({ ...manifest, icon }));
+  await writeFile(join(source, 'public', icon), Buffer.concat([png, Buffer.from([1])]));
+  await assert.rejects(buildApp(source, output), { code: 'ENOENT' });
+
+  await mkdir(join(source, 'icons'));
+  await writeFile(join(source, icon), png);
+  await buildApp(source, output);
+  assert.deepEqual(await readFile(join(output, icon)), png);
+  const release = await packApp(output, join(root, 'app.zip'));
+  const bundle = unzipSync(await readFile(release.file));
+  assert.equal(JSON.parse(strFromU8(bundle['manifest.json'])).icon, icon);
+  assert.deepEqual(Buffer.from(bundle[icon]), png);
 });

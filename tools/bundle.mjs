@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { zipSync } from 'fflate';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -25,6 +25,19 @@ function verifyPng(bytes, path) {
     throw new Error(`Expected a PNG icon up to 128 KiB at ${path}`);
 }
 
+async function readSourceIcon(directory, path) {
+  const root = await realpath(directory);
+  const source = await realpath(join(root, path));
+  const within = relative(root, source);
+  if (within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within))
+    throw new Error(`Icon must be inside the manifest directory: ${path}`);
+  const info = await lstat(source);
+  if (!info.isFile() || info.size > maxIconBytes) throw new Error(`Expected a PNG icon up to 128 KiB at ${path}`);
+  const bytes = await readFile(source);
+  verifyPng(bytes, path);
+  return bytes;
+}
+
 export async function readManifest(directory) {
   const app = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
   if (!app || app.runtime !== 2 || typeof app.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(app.id)
@@ -45,7 +58,7 @@ export async function readManifest(directory) {
   if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))
     throw new Error('A media handler requires document permission');
   if (typeof app.icon !== 'string' || app.icon.length > 255 || (!iconName.test(app.icon) && !iconPath.test(app.icon)))
-    throw new Error('Use a package-relative PNG path or a React95 icon name');
+    throw new Error('Use a PNG path relative to the manifest or a React95 icon name');
   if ('webUrl' in app) {
     if (typeof app.webUrl !== 'string' || !app.webUrl.startsWith('https://') || app.webUrl.length > 512
       || /[\s\\\x00-\x1f]/.test(app.webUrl) || permissions?.length) throw new Error('Invalid HTTPS web shortcut');
@@ -73,16 +86,14 @@ export async function buildApp(directory, output) {
   const pages = (await readdir(directory, { withFileTypes: true }))
     .filter(entry => entry.isFile() && entry.name.endsWith('.html')).map(entry => join(directory, entry.name));
   if (!pages.includes(join(directory, 'index.html'))) throw new Error('Expected index.html');
+  const namedIcon = iconName.test(app.icon);
+  const icon = namedIcon ? await renderIcon(app.icon) : await readSourceIcon(directory, app.icon);
+  const iconTarget = join(output, namedIcon ? `react95-icons/${app.icon}.svg` : app.icon);
   await build({ ...viteOptions(directory), build: { outDir: output, emptyOutDir: true, rollupOptions: {
     input: pages, treeshake: { moduleSideEffects: id => !id.replaceAll('\\', '/').includes('/node_modules/@react95/icons/esm/') },
   } } });
-  if (iconName.test(app.icon)) {
-    const iconsDirectory = join(output, 'react95-icons');
-    await mkdir(iconsDirectory, { recursive: true });
-    await writeFile(join(iconsDirectory, `${app.icon}.svg`), await renderIcon(app.icon));
-  } else {
-    verifyPng(await readFile(join(output, app.icon)), app.icon);
-  }
+  await mkdir(dirname(iconTarget), { recursive: true });
+  await writeFile(iconTarget, icon);
   await writeFile(join(output, 'manifest.json'), JSON.stringify(app, null, 2) + '\n');
 }
 

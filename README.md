@@ -7,7 +7,7 @@ Build browser applications that install from a ZIP and run from a CLD/OS host. T
 With Node.js 22 or later, run:
 
 ```sh
-npx --package 'github:QueenDekim/CLD-OS-web-apps-SDK#v2.0.0' cld-app create my-app https://github.com/YOUR_USERNAME
+npx --package 'github:QueenDekim/CLD-OS-web-apps-SDK#v2.0.1' cld-app create my-app https://github.com/YOUR_USERNAME
 cd my-app
 npm install
 npm run dev
@@ -36,7 +36,7 @@ npm run pack
 
 Give each application a stable, lowercase ID and bump its version for each catalog release. The author name and HTTPS profile link appear in the Store. [Manifest schema](manifest.schema.json)
 
-Set `icon` to a package-relative PNG path such as `icons/app.png`, or to a component name from `@react95/icons` such as `Winmine1`. Put a PNG of up to 128 KiB at `public/icons/app.png` in the source tree. The SDK copies it into the package and renders named React95 icons into a package asset. CLD/OS displays the icon in the Store and in the desktop after installation.
+Set `icon` to a PNG path relative to `manifest.json`, or to a component name from `@react95/icons` such as `Winmine1`. For `"icon": "icons/app.png"`, put the file at `icons/app.png` under the directory containing `manifest.json`. The SDK copies the PNG, up to 128 KiB, to the same relative path in the package. It renders named React95 icons into a package asset. CLD/OS displays the icon in the Store and in the desktop after installation.
 
 For a shortcut to a site that allows framing, set `webUrl` to its HTTPS address and keep `index.html` as a fallback for older desktops. CLD/OS 1.15.5 and later open the address in a desktop window. The site runs on its own origin and the shortcut cannot request document permissions.
 
