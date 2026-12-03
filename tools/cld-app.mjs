@@ -11,7 +11,7 @@ async function main() {
       if (!argument || !option) throw new Error('Usage: cld-app create DIRECTORY HTTPS_AUTHOR_PROFILE [AUTHOR_NAME]');
       const id = basename(directory);
       const version = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version;
-      const app = { id, name: id, description: '', version: '1.0.0', runtime: 2,
+      const app = { id, name: id, description: '', version: '1.0.0', runtime: 2, icon: 'Progman1',
         author: { name: authorName || new URL(option).pathname.split('/').filter(Boolean).at(-1), url: option } };
       await mkdir(directory);
       await writeFile(join(directory, 'manifest.json'), JSON.stringify(app, null, 2) + '\n');

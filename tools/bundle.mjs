@@ -44,8 +44,7 @@ export async function readManifest(directory) {
     || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
   if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))
     throw new Error('A media handler requires document permission');
-  if ('icon' in app && (typeof app.icon !== 'string' || app.icon.length > 255
-    || (!iconName.test(app.icon) && !iconPath.test(app.icon))))
+  if (typeof app.icon !== 'string' || app.icon.length > 255 || (!iconName.test(app.icon) && !iconPath.test(app.icon)))
     throw new Error('Use a package-relative PNG path or a React95 icon name');
   if ('webUrl' in app) {
     if (typeof app.webUrl !== 'string' || !app.webUrl.startsWith('https://') || app.webUrl.length > 512
@@ -77,14 +76,12 @@ export async function buildApp(directory, output) {
   await build({ ...viteOptions(directory), build: { outDir: output, emptyOutDir: true, rollupOptions: {
     input: pages, treeshake: { moduleSideEffects: id => !id.replaceAll('\\', '/').includes('/node_modules/@react95/icons/esm/') },
   } } });
-  if (app.icon) {
-    if (iconName.test(app.icon)) {
-      const iconsDirectory = join(output, 'react95-icons');
-      await mkdir(iconsDirectory, { recursive: true });
-      await writeFile(join(iconsDirectory, `${app.icon}.svg`), await renderIcon(app.icon));
-    } else {
-      verifyPng(await readFile(join(output, app.icon)), app.icon);
-    }
+  if (iconName.test(app.icon)) {
+    const iconsDirectory = join(output, 'react95-icons');
+    await mkdir(iconsDirectory, { recursive: true });
+    await writeFile(join(iconsDirectory, `${app.icon}.svg`), await renderIcon(app.icon));
+  } else {
+    verifyPng(await readFile(join(output, app.icon)), app.icon);
   }
   await writeFile(join(output, 'manifest.json'), JSON.stringify(app, null, 2) + '\n');
 }
@@ -109,14 +106,14 @@ export async function packApp(directory, output) {
     }
   }
   await collect(directory, '');
-  if (app.icon && iconName.test(app.icon)) {
+  if (iconName.test(app.icon)) {
     const path = `react95-icons/${app.icon}.svg`;
     const rendered = Buffer.from(await renderIcon(app.icon));
     if (!files[path] && ++count > 4096) throw new Error('Package exceeds file limit');
     if (expanded - (files[path]?.length ?? 0) + rendered.length > 256 * 1024 * 1024)
       throw new Error('Package exceeds expanded size limit');
     files[path] = rendered;
-  } else if (app.icon) {
+  } else {
     verifyPng(files[app.icon], app.icon);
   }
   const archive = zipSync(files, { level: 6, mtime: new Date(1980, 0, 1) });

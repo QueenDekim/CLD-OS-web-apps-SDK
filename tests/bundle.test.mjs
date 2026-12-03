@@ -10,6 +10,7 @@ import { packApp, readManifest } from '../tools/bundle.mjs';
 const manifest = {
   id: 'example', name: 'Example', description: '', version: '1.0.0', runtime: 2,
   author: { name: 'Example author', url: 'https://github.com/example' },
+  icon: 'Progman1',
 };
 
 test('the archive preserves the author and is reproducible', async context => {
@@ -37,6 +38,8 @@ test('the manifest rejects unsafe links and unknown permissions', async context 
   }
   await writeFile(path, JSON.stringify({ ...manifest, permissions: ['admin'] }));
   await assert.rejects(readManifest(root), /permission/);
+  await writeFile(path, JSON.stringify({ ...manifest, icon: undefined }));
+  await assert.rejects(readManifest(root), /React95 icon name/);
 });
 
 test('a media handler declares document permission', async context => {

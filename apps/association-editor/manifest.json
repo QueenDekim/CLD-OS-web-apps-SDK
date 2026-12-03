@@ -2,10 +2,11 @@
   "id": "association-editor",
   "name": "File Association Editor",
   "description": "Choose which Linux apps open different file types",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
-  }
+  },
+  "icon": "Regedit"
 }

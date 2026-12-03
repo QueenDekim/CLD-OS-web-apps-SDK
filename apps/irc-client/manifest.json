@@ -2,10 +2,11 @@
   "id": "irc-client",
   "name": "IRC Client",
   "description": "Connect to IRCv3 servers over secure WebSocket, join channels and send direct messages",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
-  }
+  },
+  "icon": "Network2"
 }
