@@ -2,11 +2,11 @@
   "id": "three-four-go",
   "name": "3-4-Go!",
   "description": "Retro kart racing with four tracks, time trials, computer drivers, online lobbies and global records.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": 2,
   "author": {
     "name": "lassedtu",
     "url": "https://github.com/lassedtu"
   },
-  "icon": "icons/game.png"
+  "icon": "game/assets/icon/icon-32.png"
 }
