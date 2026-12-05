@@ -2,11 +2,14 @@
   "id": "internet-radio",
   "name": "Internet Radio",
   "description": "Listen to public radio streams and save your own HTTPS stations",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Sndrec3210"
+  "icon": "Sndrec3210",
+  "categories": [
+    "AudioVideo"
+  ]
 }

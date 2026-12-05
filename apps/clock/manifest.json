@@ -2,11 +2,14 @@
   "id": "clock",
   "name": "Clock",
   "description": "View the current time and use a stopwatch or countdown timer",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Time"
+  "icon": "Time",
+  "categories": [
+    "Utility"
+  ]
 }

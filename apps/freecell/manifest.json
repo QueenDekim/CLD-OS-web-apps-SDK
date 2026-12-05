@@ -2,11 +2,14 @@
   "id": "freecell",
   "name": "FreeCell Solitaire",
   "description": "Solve an open deal using four temporary cells and four suited foundations",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Freecell1"
+  "icon": "Freecell1",
+  "categories": [
+    "Game"
+  ]
 }

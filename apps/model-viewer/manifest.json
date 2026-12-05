@@ -2,7 +2,7 @@
   "id": "model-viewer",
   "name": "3D Model Viewer",
   "description": "Open GLB, glTF, OBJ, STL, PLY and FBX models from the server or drop local model files",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
@@ -11,5 +11,8 @@
   "permissions": [
     "documents"
   ],
-  "icon": "D3Text100"
+  "icon": "D3Text100",
+  "categories": [
+    "Graphics"
+  ]
 }

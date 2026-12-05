@@ -27,6 +27,7 @@ npm run pack
   "version": "1.0.0",
   "runtime": 2,
   "icon": "Progman1",
+  "categories": ["Utility"],
   "author": {
     "name": "Your name",
     "url": "https://github.com/YOUR_USERNAME"
@@ -35,6 +36,8 @@ npm run pack
 ```
 
 Give each application a stable, lowercase ID and bump its version for each catalog release. The author name and HTTPS profile link appear in the Store. [Manifest schema](manifest.schema.json)
+
+Declare at least one entry in `categories`. Use the category IDs from the manifest schema, such as `Game`, `Graphics`, or `Utility`. CLD/OS groups installed apps by these categories in Programs.
 
 Set `icon` to a PNG path relative to `manifest.json`, or to a component name from `@react95/icons` such as `Winmine1`. For `"icon": "icons/app.png"`, put the file at `icons/app.png` under the directory containing `manifest.json`. The SDK copies the PNG, up to 128 KiB, to the same relative path in the package. It renders named React95 icons into a package asset. CLD/OS displays the icon in the Store and in the desktop after installation.
 

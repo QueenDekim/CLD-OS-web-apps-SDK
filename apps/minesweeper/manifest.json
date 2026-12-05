@@ -2,11 +2,14 @@
   "id": "minesweeper",
   "name": "Minesweeper",
   "description": "Find ten mines on a 9×9 board and flag the cells you suspect",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Winmine1"
+  "icon": "Winmine1",
+  "categories": [
+    "Game"
+  ]
 }

@@ -2,11 +2,14 @@
   "id": "function-plotter",
   "name": "Function Plotter",
   "description": "Plot mathematical functions with adjustable axes and multiple curves",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Graph5Iconchart"
+  "icon": "Graph5Iconchart",
+  "categories": [
+    "Science"
+  ]
 }

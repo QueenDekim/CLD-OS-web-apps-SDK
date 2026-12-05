@@ -2,12 +2,15 @@
   "id": "minecraft-26-2",
   "name": "Minecraft 26.2",
   "description": "Open the Eaglercraft 26.2 web client",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": 2,
   "author": {
     "name": "dhyeybg",
     "url": "https://github.com/DhyeyBG"
   },
   "webUrl": "https://dhyeybg.github.io/Eaglercraft-26.2/",
-  "icon": "icons/favicon.png"
+  "icon": "icons/favicon.png",
+  "categories": [
+    "Game"
+  ]
 }

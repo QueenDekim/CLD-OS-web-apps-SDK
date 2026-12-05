@@ -2,13 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CLD/OS application manifest",
   "type": "object",
-  "required": ["id", "name", "description", "version", "runtime", "author", "icon"],
+  "required": ["id", "name", "description", "version", "runtime", "author", "icon", "categories"],
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 100 },
     "description": { "type": "string", "maxLength": 500 },
     "version": { "type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){2}$" },
     "runtime": { "const": 2 },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["AudioVideo", "Development", "Education", "Game", "Graphics", "HealthFitness", "Network", "Office", "Science", "Settings", "System", "Utility"] }
+    },
     "author": {
       "type": "object",
       "required": ["name", "url"],

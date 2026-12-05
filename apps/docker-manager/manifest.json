@@ -2,11 +2,14 @@
   "id": "docker-manager",
   "name": "Docker Manager",
   "description": "Manage Docker containers and images, inspect logs and resource use, and list networks and volumes",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Taskman100"
+  "icon": "Taskman100",
+  "categories": [
+    "System"
+  ]
 }

@@ -2,7 +2,7 @@
   "id": "markdown-editor",
   "name": "Markdown Editor",
   "description": "Edit Markdown with a live preview and open or save files on the server",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
@@ -11,5 +11,8 @@
   "permissions": [
     "documents"
   ],
-  "icon": "FileTextSettings"
+  "icon": "FileTextSettings",
+  "categories": [
+    "Office"
+  ]
 }

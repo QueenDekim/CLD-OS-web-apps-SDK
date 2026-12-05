@@ -2,11 +2,14 @@
   "id": "network-analyzer",
   "name": "Network Analyzer",
   "description": "Capture packet headers live or on a timer and export PCAP files",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Netwatch101"
+  "icon": "Netwatch101",
+  "categories": [
+    "Network"
+  ]
 }

@@ -10,6 +10,10 @@ const iconName = /^[A-Z][A-Za-z0-9]{0,63}$/;
 const iconPath = /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.png$/;
 const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
 const maxIconBytes = 128 * 1024;
+const categories = new Set([
+  'AudioVideo', 'Development', 'Education', 'Game', 'Graphics', 'HealthFitness',
+  'Network', 'Office', 'Science', 'Settings', 'System', 'Utility',
+]);
 
 async function renderIcon(name) {
   const module = await import(`@react95/icons/${name}`).catch(error => {
@@ -47,6 +51,9 @@ export async function readManifest(directory) {
     throw new Error('Invalid runtime-2 app manifest');
   }
   const { author, permissions } = app;
+  if (!Array.isArray(app.categories) || !app.categories.length
+    || new Set(app.categories).size !== app.categories.length || app.categories.some(value => !categories.has(value)))
+    throw new Error('Declare one or more distinct application categories');
   if (!author || typeof author.name !== 'string' || !author.name.trim() || author.name.length > 100
     || /[\u0000-\u001f]/.test(author.name) || typeof author.url !== 'string' || author.url.length > 512
     || !author.url.startsWith('https://') || /[\s\\]/.test(author.url)) throw new Error('Set author.name and an HTTPS profile URL');

@@ -11,9 +11,10 @@ const manifest = {
   id: 'example', name: 'Example', description: '', version: '1.0.0', runtime: 2,
   author: { name: 'Example author', url: 'https://github.com/example' },
   icon: 'Progman1',
+  categories: ['Utility'],
 };
 
-test('the archive preserves the author and is reproducible', async context => {
+test('the archive preserves the manifest and is reproducible', async context => {
   const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, 'index.html'), '<title>Example</title>');
@@ -26,6 +27,15 @@ test('the archive preserves the author and is reproducible', async context => {
   assert.equal(first.sha256, createHash('sha256').update(zip).digest('hex'));
   assert.equal(first.sha256, second.sha256);
   assert.deepEqual(JSON.parse(strFromU8(unzipSync(zip)['manifest.json'])), manifest);
+});
+
+test('the manifest requires distinct application categories', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  for (const categories of [undefined, [], ['Unknown'], ['Utility', 'Utility']]) {
+    await writeFile(join(root, 'manifest.json'), JSON.stringify({ ...manifest, categories }));
+    await assert.rejects(readManifest(root), /categories/);
+  }
 });
 
 test('the manifest rejects unsafe links and unknown permissions', async context => {

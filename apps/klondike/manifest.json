@@ -2,11 +2,14 @@
   "id": "klondike",
   "name": "Klondike Solitaire",
   "description": "Build four suited foundations in the classic seven-column patience game",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Sol1"
+  "icon": "Sol1",
+  "categories": [
+    "Game"
+  ]
 }

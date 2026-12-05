@@ -2,11 +2,14 @@
   "id": "package-manager",
   "name": "Package Manager",
   "description": "Search repositories, install, inspect and purge host packages",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
     "url": "https://github.com/QueenDekim"
   },
-  "icon": "Packager"
+  "icon": "Packager",
+  "categories": [
+    "System"
+  ]
 }

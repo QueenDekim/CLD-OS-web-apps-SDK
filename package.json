@@ -1,6 +1,6 @@
 {
   "name": "@cld-os/web-apps-sdk",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "description": "SDK and first-party applications for the CLD/OS WebGUI",
   "repository": "https://github.com/QueenDekim/CLD-OS-web-apps-SDK.git",
