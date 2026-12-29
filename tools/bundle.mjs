@@ -42,6 +42,16 @@ async function readSourceIcon(directory, path) {
   return bytes;
 }
 
+function validateProfile(profile) {
+  if (!profile || typeof profile.name !== 'string' || !profile.name.trim() || profile.name.length > 100
+    || /[\u0000-\u001f]/.test(profile.name) || typeof profile.url !== 'string' || profile.url.length > 512
+    || !profile.url.startsWith('https://') || /[\s\\\x00-\x1f]/.test(profile.url))
+    throw new Error('Set a credit name and an HTTPS profile URL');
+  const url = new URL(profile.url);
+  if (!url.hostname || url.username || url.password || url.search || url.hash || url.pathname === '/' || url.port === '0')
+    throw new Error('Use an HTTPS profile URL without credentials, query or fragment');
+}
+
 export async function readManifest(directory) {
   const app = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
   if (!app || app.runtime !== 2 || typeof app.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(app.id)
@@ -50,16 +60,16 @@ export async function readManifest(directory) {
     || typeof app.description !== 'string' || app.description.length > 500) {
     throw new Error('Invalid runtime-2 app manifest');
   }
-  const { author, permissions } = app;
+  const { author, coauthors, permissions } = app;
   if (!Array.isArray(app.categories) || !app.categories.length
     || new Set(app.categories).size !== app.categories.length || app.categories.some(value => !categories.has(value)))
     throw new Error('Declare one or more distinct application categories');
-  if (!author || typeof author.name !== 'string' || !author.name.trim() || author.name.length > 100
-    || /[\u0000-\u001f]/.test(author.name) || typeof author.url !== 'string' || author.url.length > 512
-    || !author.url.startsWith('https://') || /[\s\\]/.test(author.url)) throw new Error('Set author.name and an HTTPS profile URL');
-  const url = new URL(author.url);
-  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password || url.search || url.hash
-    || !url.pathname || url.pathname === '/') throw new Error('Use an HTTPS profile URL without credentials, query or fragment');
+  validateProfile(author);
+  if (coauthors !== undefined) {
+    if (!Array.isArray(coauthors) || !coauthors.length || coauthors.length > 16)
+      throw new Error('Declare 1 to 16 coauthors or omit the field');
+    coauthors.forEach(validateProfile);
+  }
   if (permissions !== undefined && (!Array.isArray(permissions) || permissions.length > 1
     || permissions.some(value => value !== 'documents'))) throw new Error('Unknown or duplicate app permission');
   if ('mediaHandler' in app && (app.mediaHandler !== true || !permissions?.includes('documents')))

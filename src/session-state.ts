@@ -16,9 +16,44 @@ const hostPort = (() => {
   const key = location.hash.slice(1);
   if (!location.pathname.startsWith('/store-apps/') || !/^[a-f0-9-]{36}$/.test(key)) return;
   const { port1, port2 } = new MessageChannel();
-  port1.onmessage = ({ data }) => {
+  let objectUrl: string | undefined;
+  let generation = 0;
+  function dispatch(data: unknown) {
     const event = new MessageEvent('message', { data, origin: shellOrigin, source: window.parent });
     for (const listener of listeners) listener(event);
+  }
+  function release() {
+    generation++;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = undefined;
+  }
+  window.addEventListener('pagehide', release);
+  port1.onmessage = async ({ data }) => {
+    if (data?.kind !== 'cld:media-stream' && data?.kind !== 'cld:media-error') {
+      dispatch(data);
+      return;
+    }
+    const { requestId: id, handle, type, name, stream } = data;
+    const current = ++generation;
+    try {
+      if (data.error) throw new Error(data.error);
+      if (id && data.direct) {
+        release();
+        dispatch({ kind: 'cld:document-result', id, name, type, stream: stream ?? data.blob.stream() });
+        return;
+      }
+      // The URL must be created in this opaque origin. No server address is passed to the app.
+      const blob = data.blob ?? await new Response(stream, { headers: { 'Content-Type': type } }).blob();
+      if (generation !== current) throw new Error('Superseded');
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(blob);
+      const media = { kind: 'cld:file', handle, name, url: objectUrl, autoplay: true };
+      dispatch(media);
+      if (id) dispatch({ kind: 'cld:document-result', id, name, media });
+    } catch {
+      if (id) dispatch({ kind: 'cld:document-result', id, error: 'Media unavailable' });
+      else if (current === generation) port1.postMessage({ kind: 'cld:media-unsupported', handle });
+    }
   };
   window.parent.postMessage({ kind: 'cld:connect', key }, shellOrigin, [port2]);
   return port1;

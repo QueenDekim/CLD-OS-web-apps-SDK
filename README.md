@@ -37,6 +37,8 @@ npm run pack
 
 Give each application a stable, lowercase ID and bump its version for each catalog release. The author name and HTTPS profile link appear in the Store. [Manifest schema](manifest.schema.json)
 
+Use the optional `coauthors` array to credit additional contributors. Each entry takes the same `name` and HTTPS profile `url` as `author`. The Store shows these profiles alongside the main author.
+
 Declare at least one entry in `categories`. Use the category IDs from the manifest schema, such as `Game`, `Graphics`, or `Utility`. CLD/OS groups installed apps by these categories in Programs.
 
 Set `icon` to a PNG path relative to `manifest.json`, or to a component name from `@react95/icons` such as `Winmine1`. For `"icon": "icons/app.png"`, put the file at `icons/app.png` under the directory containing `manifest.json`. The SDK copies the PNG, up to 128 KiB, to the same relative path in the package. It renders named React95 icons into a package asset. CLD/OS displays the icon in the Store and in the desktop after installation.
@@ -46,7 +48,8 @@ For a shortcut to a site that allows framing, set `webUrl` to its HTTPS address 
 Set `"permissions": ["documents"]` to request access to the CLD/OS file picker. The desktop checks this declaration in the installed package's verified manifest. The user selects a file in Explorer.
 
 - Use `documentRequest({ action: 'open' })` or `documentRequest({ action: 'save', name, contents })` for documents up to 4 MiB.
-- Use `documentRequest({ action: 'open', format: 'media' })` for audio and video. When `useShell().canOpenMedia` is true, the result includes a URL in `result.media` that a media element can stream with HTTP range requests.
+- Use `documentRequest({ action: 'open', format: 'media' })` for audio and video. When `useShell().canOpenMedia` is true, the shell streams the selected file through the app’s private message port. The SDK buffers it as a Blob and returns a window-local `result.media.url` suitable for media elements, seeking and range reads. Playback starts after the transfer. Never persist this URL. A replacement, window close or session lock invalidates it. Rebuild older packages with SDK 2.0.4 or newer.
+- For incremental reads, use `documentRequest({ action: 'open', format: 'media', stream: true })`. Read `result.stream` as a single-use `ReadableStream<Uint8Array>` and use `result.type` for its MIME type. This mode skips URL creation. Cancel the reader when done. Browsers without transferable streams buffer the file before delivery.
 - Set `"mediaHandler": true` alongside the document permission to register an installed app as a player. The first installed handler serves as the default. Subscribe to `useShell().mediaFile` to receive a file opened in Explorer or restored with the app window.
 
 ## Integrate with CLD/OS
@@ -74,6 +77,8 @@ export function App() {
 See [Calculator](apps/calculator), [Notepad](apps/notepad) and [Media Player](apps/media-player) for complete examples.
 
 [3-4-Go!](apps/three-four-go) shows how a port can use the SDK to store game settings and personal records.
+
+[Yandex.Music ’95](apps/yandex-music-95) uses the layout of [Spotify ’95, the MIT-licensed Swift95 example](https://github.com/DimaMishchenko/swift95/tree/main/Examples/Spotify95) by Dima Mishchenko and the Swift95 contributors. The React app connects to Yandex Music through the CLD/OS Python backend.
 
 ## Build the catalog apps
 

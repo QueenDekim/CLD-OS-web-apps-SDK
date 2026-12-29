@@ -15,8 +15,8 @@ import '@react95/core/GlobalStyle';
 import '@react95/core/themes/win95.css';
 import './style.css';
 
-export type DocumentResult = { id: string; name?: string; path?: string; contents?: ArrayBuffer; media?: MediaFile; error?: string };
-export type DocumentRequest = { action: 'open'; format?: 'media' } | { action: 'save'; name: string; contents: ArrayBuffer };
+export type DocumentResult = { id: string; name?: string; path?: string; contents?: ArrayBuffer; media?: MediaFile; stream?: ReadableStream<Uint8Array>; type?: string; error?: string };
+export type DocumentRequest = { action: 'open'; format?: 'media'; stream?: boolean } | { action: 'save'; name: string; contents: ArrayBuffer };
 type Language = 'ru' | 'en';
 export type Translation = (ru: string, en: string) => string;
 export { shellOrigin, useAppState } from './session-state.js';
@@ -62,9 +62,9 @@ export function useShell() {
         }
       }
       if (kind === 'cld:file') {
-        const { name, url, autoplay } = event.data;
-        if (typeof name === 'string' && typeof url === 'string' && url.startsWith(shellOrigin + '/api/store/media/'))
-          setMediaFile({ kind, name, url, autoplay: autoplay === true });
+        const { name, url, autoplay, handle } = event.data;
+        if (typeof name === 'string' && typeof url === 'string' && url.startsWith('blob:'))
+          setMediaFile({ kind, name, url, handle, autoplay: autoplay === true });
       }
       if (kind === 'cld:document-result' && pending.current && pending.current.id === id) {
         pending.current.resolve(event.data);
@@ -74,7 +74,7 @@ export function useShell() {
     }
     const stop = listenToShell(receive);
     const stopKeyboard = relayKeyboardLayout();
-    postToShell({ kind: 'cld:ready' }, shellOrigin);
+    postToShell({ kind: 'cld:ready', mediaStream: 1 }, shellOrigin);
     return () => {
       stop();
       stopKeyboard?.();

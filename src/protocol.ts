@@ -6,6 +6,7 @@ export type AppManifest = {
   version: string;
   runtime: 2;
   author: Author;
+  coauthors?: Author[];
   permissions?: 'documents'[];
   mediaHandler?: true;
   icon: string;
@@ -21,4 +22,4 @@ export type ShellSettings = {
   documentFormats?: 'media'[];
   player?: { id: string; name: string } | null;
 };
-export type MediaFile = { kind: 'cld:file'; name: string; url: string; autoplay: boolean };
+export type MediaFile = { kind: 'cld:file'; handle?: string; name: string; url: string; autoplay: boolean };

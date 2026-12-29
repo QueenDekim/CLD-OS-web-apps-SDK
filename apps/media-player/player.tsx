@@ -26,7 +26,7 @@ function Player() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useAppState('volume', 80);
   const [muted, setMuted] = useAppState('muted', false);
-  const [saved, setSaved, stateReady] = useAppState('playback', { url: '', position: 0, playing: false });
+  const [saved, setSaved, stateReady] = useAppState('playback', { handle: '', position: 0, playing: false });
   const initialized = useRef<string>();
   const [failed, setFailed] = useState(false);
   const [openError, setOpenError] = useState('');
@@ -45,9 +45,9 @@ function Player() {
     const element = media.current;
     if (!file || !element || !stateReady || !duration || initialized.current === file.url) return;
     initialized.current = file.url;
-    if (saved.url === file.url) element.currentTime = Math.min(duration, saved.position);
-    if (saved.url === file.url ? saved.playing : file.autoplay) void element.play().catch(() => {});
-    else setSaved({ url: file.url, position: element.currentTime, playing: false });
+    if (saved.handle === file.handle) element.currentTime = Math.min(duration, saved.position);
+    if (saved.handle === file.handle ? saved.playing : file.autoplay) void element.play().catch(() => {});
+    else setSaved({ handle: file.handle ?? '', position: element.currentTime, playing: false });
   }, [duration, file, saved, stateReady]);
   const [open, play, pause, seek, loudness, unsupported, stop, rewind, forward, mute, unmute] = labels[language];
   const ready = !!file && !failed;
@@ -78,7 +78,7 @@ function Player() {
   function record(element: HTMLVideoElement) {
     setPosition(element.currentTime);
     if (file && initialized.current === file.url) {
-      setSaved({ url: file.url, position: element.currentTime, playing: !element.paused && !element.ended });
+      setSaved({ handle: file.handle ?? '', position: element.currentTime, playing: !element.paused && !element.ended });
     }
   }
   return <Frame className="player" onContextMenu={(event: MouseEvent) => event.preventDefault()}>
@@ -94,7 +94,7 @@ function Player() {
         setFailed(true);
         const code = event.currentTarget.error?.code;
         if (shell && file?.autoplay && (code === 3 || code === 4)) {
-          postToShell({ kind: 'cld:media-unsupported', url: file.url }, shell);
+          postToShell({ kind: 'cld:media-unsupported', handle: file.handle }, shell);
         }
       }}
       onLoadedMetadata={event => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}/>

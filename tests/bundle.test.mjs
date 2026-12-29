@@ -38,6 +38,22 @@ test('the manifest requires distinct application categories', async context => {
   }
 });
 
+test('optional coauthors use the author profile format and are preserved in packages', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'cld-credits-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const path = join(root, 'manifest.json');
+  const coauthors = [{ name: 'Another author', url: 'https://github.com/contributor' }];
+  const withCredits = { ...manifest, coauthors, icon: 'Winmine1' };
+  await writeFile(path, JSON.stringify(withCredits));
+  await writeFile(join(root, 'index.html'), '<!doctype html>');
+  const archive = await packApp(root, join(root, 'app.zip'));
+  assert.deepEqual(JSON.parse(strFromU8(unzipSync(await readFile(archive.file))['manifest.json'])).coauthors, coauthors);
+  for (const invalid of [[], { ...coauthors[0] }, [null], [{ name: 'Invalid', url: 'https://github.com/' }]]) {
+    await writeFile(path, JSON.stringify({ ...withCredits, coauthors: invalid }));
+    await assert.rejects(readManifest(root));
+  }
+});
+
 test('the manifest rejects unsafe links and unknown permissions', async context => {
   const root = await mkdtemp(join(tmpdir(), 'cld-app-'));
   context.after(() => rm(root, { recursive: true, force: true }));
