@@ -11,11 +11,13 @@ import { Tabs } from '@react95/core/Tabs';
 import { Dropdown } from '@react95/core/Dropdown';
 import { TitleBar } from '@react95/core/TitleBar';
 import { Sndrec3210 } from '@react95/icons/Sndrec3210';
+import { Star } from '@react95/icons/Star';
+import { List } from '@react95/core/List';
 import Hls from 'hls.js';
 import { useAppState, useHostRequest, useShell } from '@cld-os/web-apps-sdk';
 import './style.css';
 
-type Region = 'all' | 'europe' | 'us' | 'cis' | 'personal';
+type Region = 'all' | 'europe' | 'us' | 'cis' | 'personal' | 'favourites';
 type Station = { name: string; url: string; region?: Region; country?: string; code?: string; format?: string; hls?: boolean };
 const europe = new Set('AD AL AT AX BA BE BG CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM TR UA VA XK'.split(' '));
 const cis = new Set('AM AZ BY KZ KG RU TJ TM UZ'.split(' '));
@@ -23,7 +25,9 @@ const size = 80;
 function stationRegion(code?: string): Region {
   return code === 'US' ? 'us' : code && cis.has(code) ? 'cis' : code && europe.has(code) ? 'europe' : 'all';
 }
+const dekimFM = 'https://fm.dekimdev.ru/live.ogg';
 const presets: Station[] = [
+  { name: 'DekimFM', url: dekimFM, country: 'International', format: 'OGG' },
   { name: 'NTS Radio 1', url: 'https://stream-relay-geo.ntslive.net/stream', code: 'GB', country: 'UK', format: 'MP3' },
   { name: 'France Inter', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', code: 'FR', country: 'France', format: 'MP3' },
   { name: 'Deutschlandfunk Nova', url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3?aggregator=web', code: 'DE', country: 'Germany', format: 'MP3' },
@@ -35,19 +39,82 @@ const presets: Station[] = [
   { name: 'Наше Радио', url: 'https://nashe1.hostingradio.ru/nashe20-128.mp3', code: 'RU', country: 'Russia', format: 'MP3' },
 ];
 
+type Track = { title: string; artist: string; album: string; duration: number; position: number };
+
+function clock(seconds: number) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+
+function NowPlaying() {
+  const [track, setTrack] = useState<Track | null>(null);
+  useEffect(() => {
+    let timer: number;
+    let active = true;
+    const controller = new AbortController();
+    async function refresh() {
+      let delay = 5000;
+      try {
+        const response = await fetch('https://fm.dekimdev.ru/api/now-playing', {
+          signal: controller.signal, credentials: 'omit', cache: 'no-store',
+        });
+        const data = response.ok ? await response.json() : null;
+        if (!active) return;
+        const valid = typeof data?.title === 'string' && Number.isFinite(data.duration) && Number.isFinite(data.position);
+        setTrack(valid ? data : null);
+        if (valid) delay = Math.min(delay, Math.max(1000, (data.duration - data.position) * 1000));
+      } catch {
+        if (active) setTrack(null);
+      }
+      if (active) timer = window.setTimeout(refresh, delay);
+    }
+    void refresh();
+    const tick = window.setInterval(() => setTrack(old => old && old.position < old.duration
+      ? { ...old, position: Math.min(old.duration, old.position + 1) } : old), 1000);
+    return () => { active = false; controller.abort(); clearTimeout(timer); clearInterval(tick); };
+  }, []);
+  if (!track) return null;
+  const title = [track.artist, track.title].filter(value => typeof value === 'string' && value).join(' — ');
+  const album = typeof track.album === 'string' ? track.album : '';
+  return <Frame className="radio-track">
+    <strong title={title}>{title}</strong>
+    <span title={album}>{album}</span>
+    <time>{clock(track.position)} / {clock(track.duration)}</time>
+  </Frame>;
+}
+
 function Radio() {
   const { t, audio: master } = useShell();
   const host = useHostRequest();
   const playback = useRef(0);
   const [legacy, , restored] = useAppState<Station[]>('stations', []);
   const [custom, setCustom] = useState<Station[]>([]);
+  const [favourites, setFavourites] = useState<Set<string>>();
+  const [menu, setMenu] = useState<{ x: number; y: number; station: Station }>();
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(undefined);
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target as Element).closest('.radio-menu')) close();
+    };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('blur', close);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('blur', close);
+    };
+  }, [menu]);
   const [library, setLibrary] = useState<'loading' | 'ready' | 'saving' | 'error'>('loading');
   useEffect(() => {
     if (!restored || library !== 'loading') return;
     let active = true;
-    void host<Station[]>('radio-list', { legacy }).then(stations => {
-      if (active) { setCustom(stations); setLibrary('ready'); }
-    }, () => { if (active) setLibrary('error'); });
+    void host<Station[]>('radio-list', { legacy }).then(async stations => {
+      const { urls } = await host<{ urls?: string[] }>('radio-list', { collection: 'favourites' });
+      if (active) { setCustom(stations); setFavourites(urls ? new Set(urls) : undefined); setLibrary('ready'); }
+    }).catch(() => { if (active) setLibrary('error'); });
     return () => { active = false; };
   }, [restored, library, legacy, host]);
   const [volume, setVolume] = useAppState('volume', 70);
@@ -78,18 +145,36 @@ function Radio() {
       if (code && country) labels.set(code, country);
       indexed.set(station.url, { ...station, code, country, region: stationRegion(code) });
     }
-    return [...indexed.values(), ...custom.map(station => ({ ...station, region: 'personal' as const }))];
+    return [...indexed.values(), ...custom.filter(station => station.url !== dekimFM)
+      .map(station => ({ ...station, region: 'personal' as const }))];
   }, [catalog, custom]);
   const tuned = entries.find(station => station.url === broadcast);
   const selected = entries.find(station => station.url === selection) ?? presets[0];
-  const regional = useMemo(() => entries.filter(station => region === 'all' ? station.region !== 'personal' : station.region === region), [entries, region]);
+  const regional = useMemo(() => entries.filter(station => region === 'favourites'
+    ? favourites?.has(station.url) : region === 'all' ? station.region !== 'personal' : station.region === region),
+    [entries, region, favourites]);
   const countries = useMemo(() => [...new Set(regional.map(station => station.country).filter((value): value is string => !!value))]
     .sort((first, second) => first.localeCompare(second)), [regional]);
   const normalizedQuery = query.trim().toLowerCase();
   const shown = useMemo(() => regional.filter(station => (!country || station.country === country)
     && (station.name.toLowerCase().includes(normalizedQuery) || station.country?.toLowerCase().includes(normalizedQuery))), [regional, country, normalizedQuery]);
   const regions: [Region, string][] = [['all', t('Все', 'All')], ['europe', t('Европа', 'Europe')], ['us', t('США', 'USA')],
-    ['cis', t('СНГ', 'CIS')], ['personal', t('Мои станции', 'My stations')]];
+    ['cis', t('СНГ', 'CIS')], ['personal', t('Мои станции', 'My stations')], ['favourites', t('Избранное', 'Favourites')]];
+  const favouriteLabel = (station: Station) => favourites?.has(station.url)
+    ? t('Убрать из избранного', 'Remove from favourites') : t('В избранное', 'Add to favourites');
+  async function toggleFavourite(station: Station) {
+    setMenu(undefined);
+    if (!favourites || library !== 'ready') return;
+    const removing = favourites.has(station.url);
+    setLibrary('saving');
+    try {
+      const { urls } = await host<{ urls: string[] }>(removing ? 'radio-remove' : 'radio-add',
+        { collection: 'favourites', url: station.url });
+      setFavourites(new Set(urls));
+      if (region === 'favourites' && removing && page > 0 && shown.length === page * size + 1) setPage(page - 1);
+      setLibrary('ready');
+    } catch { setLibrary('error'); }
+  }
   const countryPlaceholder = t('Все страны', 'All countries');
   useEffect(() => {
     const controller = new AbortController();
@@ -168,6 +253,7 @@ function Radio() {
     setLibrary('saving');
     try {
       const next = await host<Station[]>('radio-remove', { url: selected.url });
+      setFavourites(old => { const updated = new Set(old); updated.delete(selected.url); return old && updated; });
       if (broadcast === selected.url) stop();
       setCustom(next); select(presets[0].url); setPage(0); setLibrary('ready');
     } catch { setLibrary('error'); }
@@ -178,6 +264,7 @@ function Radio() {
       <Sndrec3210 variant="32x32_4" className="radio-tuner-icon"/>
       <Frame className="radio-tuning">
         <output>{tuned?.name ?? selected.name}</output>
+        {broadcast === dekimFM && state === 'playing' && <NowPlaying/>}
         <span role="status">{state === 'playing' ? t('В эфире', 'On air') : state === 'connecting' ? t('Подключение…', 'Connecting…')
           : state === 'error' ? t('Поток недоступен', 'Stream unavailable') : t('Готово к воспроизведению', 'Ready to play')}</span>
       </Frame>
@@ -190,6 +277,8 @@ function Radio() {
       <label>{t('Громкость', 'Volume')}<Range aria-label={t('Громкость', 'Volume')} min={0} max={100} value={volume}
         disabled={master.muted} onChange={event => setVolume(Number(event.currentTarget.value))}/></label>
       <Frame className="radio-edit">
+        <Button disabled={!favourites || library !== 'ready'} onClick={() => toggleFavourite(selected)}>
+          {favouriteLabel(selected)}</Button>
         {library === 'error' ? <Button onClick={() => setLibrary('loading')}>{t('Повторить загрузку станций', 'Retry loading stations')}</Button>
           : <Button disabled={library !== 'ready'} onClick={() => { setName(''); setUrl(''); setError(''); setAdding(true); }}>{t('Добавить станцию…', 'Add station…')}</Button>}
         {region === 'personal' && <Button disabled={selected.region !== 'personal' || library !== 'ready'} onClick={remove}>
@@ -201,7 +290,7 @@ function Radio() {
         defaultActiveTab={regions.find(([id]) => id === region)?.[1]}
         onChange={label => {
           const id = regions.find(([, title]) => title === label)?.[0];
-          if (id) { setRegion(id); setCountry(''); setPage(0); }
+          if (id) { setRegion(id); setCountry(''); setQuery(''); setPage(0); }
         }}>
         {regions.map(([id, label]) => <Tab key={id} title={label}>{id === region && <Frame className="radio-region">
           <Frame className="radio-search">
@@ -215,10 +304,18 @@ function Radio() {
           <Frame className="radio-stations" boxShadow="$in" key={page + ':' + country + ':' + query}>
             {shown.slice(page * size, (page + 1) * size).map(station => <Frame as="button" type="button" key={station.url}
               className="radio-station" aria-pressed={selected.url === station.url}
+              onContextMenu={(event: MouseEvent) => {
+                event.preventDefault();
+                select(station.url);
+                setMenu({ station, x: Math.max(0, Math.min(event.clientX, innerWidth - 210)),
+                  y: Math.max(0, Math.min(event.clientY, innerHeight - 38)) });
+              }}
               onClick={() => select(station.url)} onDoubleClick={() => play(station)}>
-              <span>{station.name}</span><small>{[station.country, station.format].filter(Boolean).join(' · ')}</small>
+              <span>{station.name}</span><small>{(station.url === dekimFM || favourites?.has(station.url)) && <Star variant="16x16_4"/>}
+                {[station.country, station.format].filter(Boolean).join(' · ')}</small>
             </Frame>)}
-            {!shown.length && <p>{t('Станций нет', 'No stations')}</p>}
+            {!shown.length && <p>{region === 'favourites' && !favourites?.size
+              ? t('В избранном пока нет станций', 'No favourite stations yet') : t('Станций нет', 'No stations')}</p>}
           </Frame>
           <Frame className="radio-pages">
             <Button disabled={!page} onClick={() => setPage(page - 1)}>{t('Назад', 'Previous')}</Button>
@@ -230,6 +327,11 @@ function Radio() {
         </Frame>}</Tab>)}
       </Tabs>
     </Frame>
+    {menu && <Frame className="radio-menu" bgColor="$material" boxShadow="$out" style={{ left: menu.x, top: menu.y }}>
+      <List><List.Item disabled={!favourites || library !== 'ready'} onClick={() => toggleFavourite(menu.station)}>
+        <Star variant="16x16_4"/>{favouriteLabel(menu.station)}
+      </List.Item></List>
+    </Frame>}
     {adding && <Frame className="app-modal-backdrop"><Modal hasWindowButton={false} title={t('Добавить станцию', 'Add station')}
       dragOptions={{ disabled: true }} titleBarOptions={<TitleBar.Close aria-label={t('Закрыть', 'Close')} onClick={() => setAdding(false)}/>}>
       <Modal.Content><form className="radio-form" onSubmit={event => { event.preventDefault(); add(); }}>
@@ -241,6 +343,8 @@ function Radio() {
     </Modal></Frame>}
     <audio ref={audio} muted={master.muted} preload="none"
       onPlaying={() => setState('playing')} onWaiting={() => { if (broadcast) setState('connecting'); }}
+      onPause={() => { if (audio.current?.paused) setState(previous => previous === 'playing' ? 'idle' : previous); }}
+      onEnded={stop}
       onError={() => { if (broadcast) setState('error'); }}/>
   </Frame>;
 }

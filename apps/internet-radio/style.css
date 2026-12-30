@@ -1,11 +1,16 @@
 .radio-app { position: relative; height: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px;
   padding: 6px; background: var(--r95-color-material); }
-.radio-receiver { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
+.radio-receiver { flex: none; box-sizing: border-box; height: max(90px, 7.5em); display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
   padding: 8px; background: #172925; color: #c1ffc1; }
 .radio-tuner-icon { width: 28px; height: 28px; }
-.radio-tuning { display: grid; min-width: 0; font-family: Consolas, monospace; }
+.radio-tuning { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; font-family: Consolas, monospace; line-height: 1.25; }
+.radio-tuning output, .radio-tuning span, .radio-track strong { grid-column: 1; }
 .radio-tuning output { font-size: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .radio-tuning span { opacity: .8; font-size: .9em; }
+.radio-track { display: contents; }
+.radio-track strong, .radio-track span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.radio-track time { grid-area: 1 / 2 / 5 / 3; align-self: center; margin-left: 8px; font-size: .9em; white-space: nowrap; }
 .radio-transport, .radio-details, .radio-edit, .radio-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .radio-square { min-width: 30px; min-height: 28px; padding: 3px 5px; }
 .radio-details { justify-content: space-between; }
@@ -22,10 +27,11 @@
 .radio-pages { display: grid; grid-template-columns: auto minmax(0,1fr) auto; text-align: center; align-items: center; }
 .radio-stations { color: var(--r95-color-inputText, var(--r95-color-materialText)); background: var(--r95-color-inputBackground); overflow: auto; padding: 3px; }
 .radio-stations p { margin: 6px 8px; }
+.radio-menu { position: fixed; z-index: 10; width: min(205px, 100vw); padding: 3px; }
 .radio-station { display: flex; cursor: pointer; justify-content: space-between; align-items: baseline; width: 100%;
   border: 0; background: none; color: inherit; text-align: left; padding: 5px 8px; gap: 8px; }
 .radio-station[aria-pressed=true] { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
-.radio-station small { white-space: nowrap; font-size: .85em; }
+.radio-station small { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: .85em; }
 .radio-form, .radio-form label { display: grid; gap: 4px; }
 .radio-form { padding: 4px; }
 .radio-form button { justify-self: start; }
