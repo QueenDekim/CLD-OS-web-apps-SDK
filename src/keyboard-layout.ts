@@ -1,8 +1,16 @@
+import { typeInLayout } from './layout-key.js';
+
 export type KeyboardLayout = 'RU' | 'EN';
 type Layout = KeyboardLayout | null;
 type KeyboardMap = Partial<EventTarget> & { getLayoutMap?: () => Promise<ReadonlyMap<string, string>> };
 
 export function watchKeyboardLayout(report: (layout: Layout) => void) {
+  let override: Layout = null;
+  let chord = false;
+  function settings(event: Event) {
+    override = (event as CustomEvent<Layout>).detail;
+  }
+  function type(event: KeyboardEvent) { typeInLayout(event, override); }
   let previous: Layout | undefined;
   let revision = 0;
   let mapSignature = '';
@@ -14,6 +22,7 @@ export function watchKeyboardLayout(report: (layout: Layout) => void) {
     report(layout);
   }
   function observe(value: string) {
+    if (override) return;
     if (/^[а-яё]$/i.test(value)) { revision++; update('RU'); }
     else if (/^[a-z]$/i.test(value)) { revision++; update('EN'); }
   }
@@ -38,16 +47,26 @@ export function watchKeyboardLayout(report: (layout: Layout) => void) {
     if (event.isComposing) return;
     const shift = event.key === 'Shift' && (event.altKey || event.ctrlKey)
       || (event.key === 'Alt' || event.key === 'Control') && event.shiftKey;
-    if (!event.repeat && (shift || event.metaKey && event.code === 'Space' || /^Lang[1-5]$/.test(event.code))) {
+    if (event.repeat) return;
+    chord = shift;
+    if (shift) return;
+    if ((event.metaKey && event.code === 'Space') || /^Lang[1-5]$/.test(event.code)) {
       invalidate();
     } else if (!event.ctrlKey && !event.altKey && !event.metaKey) observe(event.key);
+  }
+  function released(event: KeyboardEvent) {
+    if (chord && ['Alt', 'Control', 'Shift'].includes(event.key)) {
+      chord = false;
+      invalidate();
+    }
   }
   function input(event: InputEvent) {
     if (event.isTrusted && event.inputType === 'insertText' && !event.isComposing && event.data)
       observe(event.data);
   }
-  function visibility() { if (document.visibilityState === 'visible') invalidate(); }
+  function visibility() { if (document.visibilityState === 'visible') refresh(); }
   function blur() {
+    chord = false;
     window.clearTimeout(blurTimer);
     blurTimer = window.setTimeout(() => {
       if (window === window.top && !document.hasFocus()) {
@@ -57,6 +76,9 @@ export function watchKeyboardLayout(report: (layout: Layout) => void) {
     }, 0);
   }
   document.addEventListener('keydown', key, true);
+  document.addEventListener('keyup', released, true);
+  document.addEventListener('keydown', type);
+  window.addEventListener('cld:layout-override', settings);
   document.addEventListener('beforeinput', input, true);
   document.addEventListener('visibilitychange', visibility);
   keyboard?.addEventListener?.('layoutchange', invalidate);
@@ -66,6 +88,9 @@ export function watchKeyboardLayout(report: (layout: Layout) => void) {
   return () => {
     revision++;
     document.removeEventListener('keydown', key, true);
+    document.removeEventListener('keyup', released, true);
+    document.removeEventListener('keydown', type);
+    window.removeEventListener('cld:layout-override', settings);
     document.removeEventListener('beforeinput', input, true);
     document.removeEventListener('visibilitychange', visibility);
     keyboard?.removeEventListener?.('layoutchange', invalidate);

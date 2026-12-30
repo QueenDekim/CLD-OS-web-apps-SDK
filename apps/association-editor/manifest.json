@@ -1,8 +1,8 @@
 {
   "id": "association-editor",
   "name": "File Association Editor",
-  "description": "Choose which Linux apps open different file types",
-  "version": "1.0.7",
+  "description": "Choose installed Linux and WebGUI apps for each file type",
+  "version": "1.0.9",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

@@ -2,7 +2,7 @@
   "id": "notepad",
   "name": "Notepad",
   "description": "Edit UTF-8 text files with search and word wrap",
-  "version": "1.0.9",
+  "version": "1.0.11",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

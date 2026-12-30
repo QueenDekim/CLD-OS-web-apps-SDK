@@ -113,7 +113,7 @@ function DiskMonitor() {
       <table><thead><tr><th>{t('Устройство', 'Device')}</th><th>{t('Тип', 'Type')}</th><th>{t('Размер', 'Size')}</th>
         <th>{t('Занято', 'Used')}</th><th>{t('Подключение', 'Mounts')}</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.id} className={disk === row.id ? 'selected' : ''}>
-          <td>{row.values[1] === 'disk' ? <Frame as="button" type="button" onClick={() => setDisk(row.id)}
+          <td className={row.values[1] === 'part' ? 'disk-partition' : undefined}>{row.values[1] === 'disk' ? <Frame as="button" type="button" onClick={() => setDisk(row.id)}
             aria-pressed={disk === row.id}>{row.id}</Frame> : row.id}</td>
           <td>{row.values[7] || row.values[3] || row.values[1]}</td><td>{row.values[2]}</td><td>{row.values[4]}</td><td>{row.values[5]}</td>
         </tr>)}</tbody>

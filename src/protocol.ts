@@ -14,6 +14,8 @@ export type AppManifest = {
 };
 export type ShellSettings = {
   kind: 'cld:settings';
+  launchDocument?: boolean;
+  keyboardLayout?: 'EN' | 'RU' | null;
   language: 'ru' | 'en';
   theme: 'light' | 'dark';
   text: number;

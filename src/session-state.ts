@@ -71,7 +71,13 @@ export function listenToShell(listener: (event: MessageEvent) => void) {
 export function relayKeyboardLayout() {
   const origin = shellOrigin;
   if (!origin) return;
-  return watchKeyboardLayout(layout => postToShell({ kind: 'cld:keyboard-layout', layout }, origin));
+  const stop = watchKeyboardLayout(layout => postToShell({ kind: 'cld:keyboard-layout', layout }, origin));
+  const unsubscribe = listenToShell(({ data }) => {
+    if (data?.kind !== 'cld:settings') return;
+    const detail = data.keyboardLayout === 'RU' || data.keyboardLayout === 'EN' ? data.keyboardLayout : null;
+    window.dispatchEvent(new CustomEvent('cld:layout-override', { detail }));
+  });
+  return () => { unsubscribe(); stop(); };
 }
 
 export function useAppState<T>(key: string, initial: T): [T, Dispatch<SetStateAction<T>>, boolean] {

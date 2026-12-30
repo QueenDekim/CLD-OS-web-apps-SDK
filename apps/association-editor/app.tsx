@@ -41,6 +41,8 @@ function AssociationEditor() {
   const [mime, setMime, mimeReady] = useAppState('type', 'image/jpeg');
   const [types, setTypes] = useState<FileType[]>([]);
   const [details, setDetails] = useState<Details>();
+  const [filter, setFilter] = useState('');
+  const [revision, refresh] = useState(0);
   const [desktopId, setDesktopId] = useState('');
   const [searching, setSearching] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -70,7 +72,7 @@ function AssociationEditor() {
       if (active) { setDetails(value); setDesktopId(value.current?.id ?? ''); setProblem(''); }
     }, error => { if (active) { setProblem(error.message); setDetails(undefined); } }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [connected, mime, mimeReady, timeout]);
+  }, [connected, mime, mimeReady, timeout, revision]);
 
   async function save() {
     setSaving(true);
@@ -86,8 +88,10 @@ function AssociationEditor() {
 
   const options = new Map<string, string>();
   for (const app of details?.apps ?? []) {
-    const repeated = details!.apps.filter(row => row.name === app.name).length > 1;
-    options.set(repeated ? `${app.name} (${app.id})` : app.name, app.id);
+    if (app.id !== desktopId && !(app.name + ' ' + app.id).toLowerCase().includes(filter.trim().toLowerCase())) continue;
+    let label = app.name;
+    while (options.has(label)) label += '\u200b';
+    options.set(label, app.id);
   }
   const choose = t('Выберите приложение', 'Choose an application');
   const available = !loading && details?.mime === mime;
@@ -108,9 +112,11 @@ function AssociationEditor() {
           <strong>{mime}</strong>
           <span>{t('Текущее приложение', 'Current application')} · {details.current?.name || t('Не назначено', 'Unassigned')}</span>
           <label htmlFor="association-handler">{t('Открывать с помощью', 'Open with')}</label>
+          <Input value={filter} placeholder={t('Поиск программ', 'Find apps')} onChange={event => setFilter(event.target.value)}/>
           <Dropdown id="association-handler" options={[choose, ...options.keys()]} disabled={disabled || !options.size}
             value={[...options].find(([, id]) => id === desktopId)?.[0] ?? choose}
             onChange={event => setDesktopId(options.get(event.currentTarget.value) ?? '')}/>
+          <Button disabled={disabled} onClick={() => refresh(value => value + 1)}>{t('Обновить', 'Refresh')}</Button>
           <Button disabled={disabled || !desktopId || details.current?.id === desktopId}
             onClick={() => void save()}>{t('Применить', 'Apply')}</Button>
         </Frame>}

@@ -100,9 +100,25 @@ export function useShell() {
   return { t, language, busy, connected, audio, player, canOpenMedia, mediaFile, documentRequest };
 }
 
+export function useLaunchDocument(available: boolean, open: () => void) {
+  const [requested, setRequested] = useState(false);
+  const consumed = useRef(false);
+  useEffect(() => listenToShell(event => {
+    if (event.origin === shellOrigin && event.source === window.parent &&
+        event.data?.kind === 'cld:settings' && event.data.launchDocument) setRequested(true);
+  }), []);
+  useEffect(() => {
+    if (requested && available && !consumed.current) {
+      consumed.current = true;
+      open();
+    }
+  }, [requested, available, open]);
+}
+
 export function FileBar({ t, enabled, busy, onNew, onOpen, onSave, children }: {
   t: Translation; enabled: boolean; busy: boolean; onNew: () => void; onOpen: () => void; onSave: () => void; children?: ReactNode;
 }) {
+  useLaunchDocument(enabled && !busy, onOpen);
   const commands = [
     { icon: New, label: t('Новый', 'New'), action: onNew, disabled: busy },
     { icon: FolderOpen, label: t('Открыть…', 'Open…'), action: onOpen, disabled: busy || !enabled },

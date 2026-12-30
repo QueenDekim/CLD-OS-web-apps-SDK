@@ -3,7 +3,9 @@
 .disk-inventory :is(th,td) { padding: 3px 5px; }
 .disk-inventory th { position: sticky; top: 0; background: var(--r95-color-material); box-shadow: var(--r95-shadow-out); }
 .disk-inventory .selected { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
-.disk-inventory button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.disk-inventory td:first-child { white-space: nowrap; }
+.disk-inventory td.disk-partition { padding-inline-start: calc(5px + 1.5em); }
+.disk-inventory button { padding: 0; margin: 0; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .disk-tabs + [role='tabpanel'] { display: flex; flex: 1; min-height: 120px; overflow: auto; padding: 4px; }
 .disk-tabs + [role='tabpanel'] pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .disk-health { display: flex; flex-wrap: wrap; gap: 4px 16px; align-content: start; }

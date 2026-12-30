@@ -1,3 +1,4 @@
+import { useLaunchDocument } from '@cld-os/web-apps-sdk';
 import { useEffect, useRef, useState } from 'react';
 import type { DragEvent, MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -135,15 +136,17 @@ function Viewer() {
       if (current === generation.current) setNotice(error instanceof Error ? error.message : String(error));
     } finally { if (current === generation.current) setBusy(false); }
   }
+  const openModel = () => void documentRequest({ action: 'open' }).then(file => {
+        if (file?.error) setNotice(file.error);
+        else if (file?.contents && file.name) void load([new File([file.contents], file.name)]);
+      });
+  useLaunchDocument(connected && !choosing, openModel);
   return <Frame className="model-app" onDragOver={(event: DragEvent) => event.preventDefault()} onDrop={(event: DragEvent) => {
     event.preventDefault(); void load([...event.dataTransfer.files]);
   }}
     onContextMenu={(event: MouseEvent) => event.preventDefault()}>
     <Frame className="model-toolbar">
-      <Button disabled={!connected || choosing} onClick={() => void documentRequest({ action: 'open' }).then(file => {
-        if (file?.error) setNotice(file.error);
-        else if (file?.contents && file.name) void load([new File([file.contents], file.name)]);
-      })}>{t('Открыть модель', 'Open model')}</Button>
+      <Button disabled={!connected || choosing} onClick={openModel}>{t('Открыть модель', 'Open model')}</Button>
       <span>{name || t('Перетащите модель и её файлы сюда', 'Drop a model and its asset files')}</span>
       <Button onClick={() => { if (stage.current) reset(stage.current); }}>{t('Сбросить вид', 'Reset view')}</Button>
     </Frame>

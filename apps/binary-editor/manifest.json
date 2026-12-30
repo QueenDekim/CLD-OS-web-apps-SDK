@@ -2,7 +2,7 @@
   "id": "binary-editor",
   "name": "Binary Editor",
   "description": "Edit bytes in hexadecimal, open and save host files, and inspect executable code using objdump",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",
