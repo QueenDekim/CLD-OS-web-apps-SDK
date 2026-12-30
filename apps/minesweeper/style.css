@@ -1,6 +1,17 @@
-.mine-window { height: 100%; overflow: auto; padding: 4px; background: var(--r95-color-material); }
-.mine-toolbar { margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.mine-board { width: min(100%, calc(100vh - 42px)); margin-inline: auto; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
-  box-shadow: var(--r95-shadow-in); }
-.mine-board button { aspect-ratio: 1; width: 100%; min-width: 0; min-height: 0; padding: 0; font-weight: bold; }
-.mine-board .mine-open { box-shadow: none; border: 1px solid var(--r95-color-borderDark); }
+#root { display: grid; place-items: center; min-height: 100vh; overflow: auto; }
+.game { --cell: clamp(20px, min((100vw - 28px) / 9, (100vh - 130px) / 9), 28px);
+  padding: 8px; border: 3px outset #ddd; background: #c0c0c0; user-select: none; }
+.game .score { display: flex; align-items: center; justify-content: space-between;
+  padding: 6px; margin-bottom: 6px; border: 3px inset #ddd; }
+.game .counter { background: #100000; color: #ff2020; font: bold 26px/1.1 monospace;
+  letter-spacing: 2px; padding: 2px 6px; border: 2px inset #ddd; }
+.game button.reset { width: 38px; height: 38px; padding: 0; font-size: 23px; }
+.game .board { display: grid; border: 3px inset #ddd; }
+.game button.cell { position: relative; width: var(--cell); height: var(--cell);
+  min-width: 0; min-height: 0; margin: 0; padding: 0; font: 900 18px Arial, sans-serif; }
+.game .cell > span { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; line-height: 1; pointer-events: none; }
+.game .cell > .symbol { font-size: calc(var(--cell) * .64); font-weight: normal; }
+.game button.open { box-shadow: none; border: 1px solid #888; }
+.game .hint { margin-top: 6px; padding: 4px 6px; border: 1px inset #ddd;
+  color: black; font-size: 12px; line-height: 16px; text-align: center; }
