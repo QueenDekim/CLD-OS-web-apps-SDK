@@ -1,0 +1,11 @@
+:root[data-theme='dark'] label > input[type=checkbox] + span:empty {
+  border-color: var(--r95-color-borderDarkest);
+  box-shadow: inset 0 0 0 1px var(--r95-color-borderLightest), 1px 1px var(--r95-color-borderLight);
+}
+:root[data-theme='dark'] label > input[type=checkbox]:checked + span:empty { background-color: var(--r95-color-anchor); }
+:root[data-theme='dark'] label > input[type=radio] + span:empty { filter: brightness(.8); }
+:root[data-theme='dark'] label > input[type=radio]:checked + span:empty { filter: sepia(1) hue-rotate(119deg) saturate(3) brightness(.93); }
+:root[data-theme='dark'] label:has(> input:disabled) { color: var(--r95-color-materialTextDisabled); text-shadow: none; }
+:root[data-theme='dark'] label > input:disabled + span:empty { opacity: .58; }
+:root[data-theme='dark'] input[type=range] { --r95-color-material: var(--r95-color-borderLighter); }
+:root[data-theme='dark'] :is(input,textarea)::placeholder { color: var(--r95-color-materialTextDisabled); opacity: 1; }

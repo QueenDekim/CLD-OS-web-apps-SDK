@@ -2,7 +2,7 @@
   "id": "function-plotter",
   "name": "Function Plotter",
   "description": "Plot mathematical functions with adjustable axes and multiple curves",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

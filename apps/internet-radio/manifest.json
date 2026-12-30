@@ -2,7 +2,7 @@
   "id": "internet-radio",
   "name": "Internet Radio",
   "description": "Listen to public radio streams and save your own HTTPS stations",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

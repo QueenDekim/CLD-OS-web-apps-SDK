@@ -1,3 +1,15 @@
+@import './controls.css';
+
+:root[data-theme='dark'] { color-scheme: dark; }
+:root[data-theme='dark'] ::selection { background: var(--r95-color-headerBackground); color: var(--r95-color-headerText); }
+:root[data-theme='dark'] :is(input:not([type]), input[type=text], input[type=search], input[type=number], textarea, select) {
+  color: var(--r95-color-materialText); background-color: var(--r95-color-inputBackground);
+}
+:root[data-theme='dark'] :is(input, textarea, select):disabled {
+  color: var(--r95-color-materialTextDisabled); background-color: var(--r95-color-inputBackgroundDisabled);
+}
+:root[data-theme='dark'] [role=tooltip] { background: #3a403e; color: #fff9db; border-color: #919b95; }
+:root[data-theme='dark'] body { background: var(--r95-color-material); }
 html, body, #root { min-width: 0; height: 100%; }
 body { font: var(--app-font-size, 13px)/1.4 Tahoma, sans-serif; color: var(--r95-color-materialText); }
 button, input, textarea { font-size: inherit; }

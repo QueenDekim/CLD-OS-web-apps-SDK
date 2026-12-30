@@ -8,7 +8,7 @@ import { TitleBar } from '@react95/core/TitleBar';
 import { New } from '@react95/icons/New';
 import { FolderOpen } from '@react95/icons/FolderOpen';
 import { Save } from '@react95/icons/Save';
-import { tokens as dark } from '@react95/core/themes/tokens/modernDark';
+import { darkTokens as dark } from './theme.js';
 import { relayKeyboardLayout, shellOrigin } from './session-state.js';
 import type { MediaFile } from './protocol.js';
 import '@react95/core/GlobalStyle';
@@ -25,6 +25,7 @@ export const documentLimit = 4 * 1024 * 1024;
 
 export function useShell() {
   const [language, setLanguage] = useState<Language>('ru');
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [audio, setAudio] = useState({ volume: 100, muted: false });
@@ -50,7 +51,9 @@ export function useShell() {
           setAudio({ volume: audio.volume, muted: audio.muted === true });
         const root = document.documentElement;
         root.lang = locale;
-        root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        const mode = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = mode;
+        setMode(mode);
         root.style.setProperty('--app-font-size', `${(Number(text) || 100) * .13}px`);
         root.style.setProperty('--app-icon-size', `${(Number(icons) || 100) * .18}px`);
         for (const [group, values] of [['color', dark.colors], ['shadow', dark.shadows]] as const) {
@@ -97,7 +100,7 @@ export function useShell() {
     });
   }
   const t: Translation = (ru, en) => language === 'en' ? en : ru;
-  return { t, language, busy, connected, audio, player, canOpenMedia, mediaFile, documentRequest };
+  return { t, language, theme: mode, busy, connected, audio, player, canOpenMedia, mediaFile, documentRequest };
 }
 
 export function useLaunchDocument(available: boolean, open: () => void) {

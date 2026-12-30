@@ -2,7 +2,7 @@
   "id": "paint",
   "name": "Paint",
   "description": "Draw with brushes, an eraser and shapes, and save images as PNG",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

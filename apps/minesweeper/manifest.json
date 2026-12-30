@@ -2,7 +2,7 @@
   "id": "minesweeper",
   "name": "Minesweeper",
   "description": "Find ten mines on a 9×9 board and flag the cells you suspect",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "runtime": 2,
   "author": {
     "name": "QueenDekim",

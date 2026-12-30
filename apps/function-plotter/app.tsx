@@ -46,7 +46,7 @@ function compile(node: Expression): (x: number) => number {
 }
 
 function Plotter() {
-  const { t } = useShell();
+  const { t, theme } = useShell();
   const [formula, setFormula] = useAppState('formula', defaultFormula);
   const [bounds, setBounds] = useAppState('bounds', defaultBounds);
   const [notice, setNotice] = useState('');
@@ -58,18 +58,21 @@ function Plotter() {
       const width = element.clientWidth, height = element.clientHeight;
       if (!width || !height) return;
       element.width = width; element.height = height;
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+      const dark = theme === 'dark';
+      ctx.fillStyle = getComputedStyle(element).getPropertyValue('--r95-color-inputBackground').trim() || '#fff'; ctx.fillRect(0, 0, width, height);
       try {
         const [xmin, xmax, ymin, ymax] = bounds.map(Number);
         if (![xmin, xmax, ymin, ymax].every(Number.isFinite) || xmin >= xmax || ymin >= ymax) throw new Error();
         const X = (x: number) => (x - xmin) * width / (xmax - xmin);
         const Y = (y: number) => height - (y - ymin) * height / (ymax - ymin);
-        ctx.strokeStyle = '#a9a9a9'; ctx.lineWidth = 1;
+        ctx.strokeStyle = dark ? '#818b8c' : '#a9a9a9'; ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, Y(0)); ctx.lineTo(width, Y(0)); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), height); ctx.stroke();
         formula.split(';').map(value => value.trim()).filter(Boolean).slice(0, 6).forEach((value, index) => {
           const fn = compile(jsep(value.replaceAll('^', '**')));
-          ctx.strokeStyle = ['#000080', '#a02020', '#037050', '#5d236c', '#005973', '#a84b08'][index];
+          ctx.strokeStyle = (dark
+            ? ['#80bfff', '#ff938b', '#83d7a2', '#d7aff8', '#81ded1', '#edcf87']
+            : ['#000080', '#a02020', '#037050', '#5d236c', '#005973', '#a84b08'])[index];
           ctx.lineWidth = 2; ctx.beginPath();
           let last: number | undefined;
           for (let px = 0; px <= width; px++) {
@@ -88,7 +91,7 @@ function Plotter() {
     resize.observe(element);
     draw();
     return () => resize.disconnect();
-  }, [formula, bounds, t]);
+  }, [formula, bounds, t, theme]);
   return <Frame className="plot-app" onContextMenu={(event: MouseEvent) => event.preventDefault()}>
     <Frame className="plot-input"><label>f(x)</label><Input aria-label={t('Формулы через точку с запятой', 'Expressions separated by semicolons')}
       value={formula} maxLength={512} onChange={event => setFormula(event.currentTarget.value)}/>
