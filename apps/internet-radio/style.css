@@ -11,6 +11,20 @@
 .radio-track { display: contents; }
 .radio-track strong, .radio-track span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .radio-track time { grid-area: 1 / 2 / 5 / 3; align-self: center; margin-left: 8px; font-size: .9em; white-space: nowrap; }
+.radio-tuning:has(.radio-motd) .radio-status { display: none; }
+.radio-motd { grid-column: 1; display: flex; min-width: 0; color: #ffe198; white-space: nowrap; }
+.radio-motd > span { flex: none; }
+.radio-message { flex: 1; min-width: 0; container-type: inline-size; overflow: hidden; font-size: .9em; opacity: .8; }
+.radio-message bdi { display: block; width: max-content; animation: radio-message 10s linear infinite; }
+.radio-motd:hover bdi { animation-play-state: paused; }
+@keyframes radio-message {
+  0%, 9% { transform: translateX(0); }
+  91%, 100% { transform: translateX(min(0px, 100cqw - 100%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio-message { overflow-x: auto; scrollbar-width: none; }
+  .radio-message bdi { animation: none; }
+}
 .radio-transport, .radio-details, .radio-edit, .radio-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .radio-square { min-width: 30px; min-height: 28px; padding: 3px 5px; }
 .radio-details { justify-content: space-between; }

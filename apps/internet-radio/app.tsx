@@ -48,11 +48,14 @@ function clock(seconds: number) {
 
 function NowPlaying() {
   const [track, setTrack] = useState<Track | null>(null);
+  const [motd, setMotd] = useState('');
   useEffect(() => {
     let timer: number;
     let active = true;
+    let nextMessage = performance.now();
     const controller = new AbortController();
     async function refresh() {
+      const start = performance.now();
       let delay = 5000;
       try {
         const response = await fetch('https://fm.dekimdev.ru/api/now-playing', {
@@ -60,26 +63,39 @@ function NowPlaying() {
         });
         const data = response.ok ? await response.json() : null;
         if (!active) return;
+        if (response.ok && start >= nextMessage) {
+          setMotd(typeof data?.MOTD === 'string' ? data.MOTD.trim() : '');
+          nextMessage = start + 15000;
+        }
         const valid = typeof data?.title === 'string' && Number.isFinite(data.duration) && Number.isFinite(data.position);
         setTrack(valid ? data : null);
         if (valid) delay = Math.min(delay, Math.max(1000, (data.duration - data.position) * 1000));
       } catch {
         if (active) setTrack(null);
       }
-      if (active) timer = window.setTimeout(refresh, delay);
+      if (active) {
+        const due = nextMessage > start ? Math.min(start + delay, nextMessage) : start + delay;
+        timer = window.setTimeout(refresh, Math.max(100, Math.ceil(due - performance.now())));
+      }
     }
     void refresh();
     const tick = window.setInterval(() => setTrack(old => old && old.position < old.duration
       ? { ...old, position: Math.min(old.duration, old.position + 1) } : old), 1000);
     return () => { active = false; controller.abort(); clearTimeout(timer); clearInterval(tick); };
   }, []);
-  if (!track) return null;
-  const title = [track.artist, track.title].filter(value => typeof value === 'string' && value).join(' — ');
-  const album = typeof track.album === 'string' ? track.album : '';
+  const title = [track?.artist, track?.title].filter(value => typeof value === 'string' && value).join(' — ');
+  const album = typeof track?.album === 'string' ? track.album : '';
   return <Frame className="radio-track">
-    <strong title={title}>{title}</strong>
-    <span title={album}>{album}</span>
-    <time>{clock(track.position)} / {clock(track.duration)}</time>
+    {track && <>
+      <strong title={title}>{title}</strong>
+      <span title={album}>{album}</span>
+      <time>{clock(track.position)} / {clock(track.duration)}</time>
+    </>}
+    {motd && <div className="radio-motd" title={motd}>
+      <span>motd: [</span>
+      <div className="radio-message"><bdi key={motd}>{motd}</bdi></div>
+      <span>]</span>
+    </div>}
   </Frame>;
 }
 
@@ -265,7 +281,7 @@ function Radio() {
       <Frame className="radio-tuning">
         <output>{tuned?.name ?? selected.name}</output>
         {broadcast === dekimFM && state === 'playing' && <NowPlaying/>}
-        <span role="status">{state === 'playing' ? t('В эфире', 'On air') : state === 'connecting' ? t('Подключение…', 'Connecting…')
+        <span className="radio-status" role="status">{state === 'playing' ? t('В эфире', 'On air') : state === 'connecting' ? t('Подключение…', 'Connecting…')
           : state === 'error' ? t('Поток недоступен', 'Stream unavailable') : t('Готово к воспроизведению', 'Ready to play')}</span>
       </Frame>
       <Frame className="radio-transport">
