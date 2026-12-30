@@ -12,7 +12,7 @@ import { Dropdown } from '@react95/core/Dropdown';
 import { TitleBar } from '@react95/core/TitleBar';
 import { Sndrec3210 } from '@react95/icons/Sndrec3210';
 import Hls from 'hls.js';
-import { useAppState, useShell } from '@cld-os/web-apps-sdk';
+import { useAppState, useHostRequest, useShell } from '@cld-os/web-apps-sdk';
 import './style.css';
 
 type Region = 'all' | 'europe' | 'us' | 'cis' | 'personal';
@@ -24,20 +24,32 @@ function stationRegion(code?: string): Region {
   return code === 'US' ? 'us' : code && cis.has(code) ? 'cis' : code && europe.has(code) ? 'europe' : 'all';
 }
 const presets: Station[] = [
-  { name: 'NTS Radio 1', url: 'https://stream-relay-geo.ntslive.net/stream', region: 'europe', country: 'UK', format: 'MP3' },
-  { name: 'France Inter', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', region: 'europe', country: 'France', format: 'MP3' },
-  { name: 'Deutschlandfunk Nova', url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3?aggregator=web', region: 'europe', country: 'Germany', format: 'MP3' },
-  { name: 'Radio Paradise', url: 'https://stream.radioparadise.com/mp3-128', region: 'us', country: 'USA', format: 'MP3' },
-  { name: 'WFMU', url: 'https://stream0.wfmu.org/freeform-128k', region: 'us', country: 'USA', format: 'MP3' },
-  { name: 'KEXP', url: 'https://kexp.streamguys1.com/kexp160.aac', region: 'us', country: 'USA', format: 'AAC' },
-  { name: 'Радио Рекорд', url: 'https://radiorecord.hostingradio.ru/rr_main96.aacp', region: 'cis', country: 'Russia', format: 'AAC' },
-  { name: 'Европа Плюс', url: 'https://ep128.hostingradio.ru:8030/ep128', region: 'cis', country: 'Russia', format: 'MP3' },
-  { name: 'Наше Радио', url: 'https://nashe1.hostingradio.ru/nashe20-128.mp3', region: 'cis', country: 'Russia', format: 'MP3' },
+  { name: 'NTS Radio 1', url: 'https://stream-relay-geo.ntslive.net/stream', code: 'GB', country: 'UK', format: 'MP3' },
+  { name: 'France Inter', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', code: 'FR', country: 'France', format: 'MP3' },
+  { name: 'Deutschlandfunk Nova', url: 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3?aggregator=web', code: 'DE', country: 'Germany', format: 'MP3' },
+  { name: 'Radio Paradise', url: 'https://stream.radioparadise.com/mp3-128', code: 'US', country: 'USA', format: 'MP3' },
+  { name: 'WFMU', url: 'https://stream0.wfmu.org/freeform-128k', code: 'US', country: 'USA', format: 'MP3' },
+  { name: 'KEXP', url: 'https://kexp.streamguys1.com/kexp160.aac', code: 'US', country: 'USA', format: 'AAC' },
+  { name: 'Радио Рекорд', url: 'https://radiorecord.hostingradio.ru/rr_main96.aacp', code: 'RU', country: 'Russia', format: 'AAC' },
+  { name: 'Европа Плюс', url: 'https://ep128.hostingradio.ru:8030/ep128', code: 'RU', country: 'Russia', format: 'MP3' },
+  { name: 'Наше Радио', url: 'https://nashe1.hostingradio.ru/nashe20-128.mp3', code: 'RU', country: 'Russia', format: 'MP3' },
 ];
 
 function Radio() {
   const { t, audio: master } = useShell();
-  const [custom, setCustom] = useAppState<Station[]>('stations', []);
+  const host = useHostRequest();
+  const playback = useRef(0);
+  const [legacy, , restored] = useAppState<Station[]>('stations', []);
+  const [custom, setCustom] = useState<Station[]>([]);
+  const [library, setLibrary] = useState<'loading' | 'ready' | 'saving' | 'error'>('loading');
+  useEffect(() => {
+    if (!restored || library !== 'loading') return;
+    let active = true;
+    void host<Station[]>('radio-list', { legacy }).then(stations => {
+      if (active) { setCustom(stations); setLibrary('ready'); }
+    }, () => { if (active) setLibrary('error'); });
+    return () => { active = false; };
+  }, [restored, library, legacy, host]);
   const [volume, setVolume] = useAppState('volume', 70);
   const [selection, select] = useAppState('selected', presets[0].url);
   const [region, setRegion] = useState<Region>('all');
@@ -56,8 +68,16 @@ function Radio() {
   const audio = useRef<HTMLAudioElement>(null);
   const playlist = useRef<Hls>();
   const entries = useMemo(() => {
-    const indexed = new Map(presets.map(station => [station.url, station]));
-    for (const station of catalog) if (!indexed.has(station.url)) indexed.set(station.url, { ...station, region: stationRegion(station.code) });
+    const indexed = new Map<string, Station>();
+    const labels = new Map<string, string>();
+    // Prefer short preset names when Radio Browser uses a formal name for the same country.
+    for (const station of [...presets, ...catalog]) {
+      if (indexed.has(station.url)) continue;
+      const code = station.code?.trim().toUpperCase();
+      const country = (code && labels.get(code)) || station.country?.trim();
+      if (code && country) labels.set(code, country);
+      indexed.set(station.url, { ...station, code, country, region: stationRegion(code) });
+    }
     return [...indexed.values(), ...custom.map(station => ({ ...station, region: 'personal' as const }))];
   }, [catalog, custom]);
   const tuned = entries.find(station => station.url === broadcast);
@@ -78,12 +98,13 @@ function Radio() {
       return response.json() as Promise<Station[]>;
     }).then(stations => { setCatalog(stations); setCatalogStatus('ready'); },
       () => { if (!controller.signal.aborted) setCatalogStatus('error'); });
-    return () => { controller.abort(); playlist.current?.destroy(); };
+    return () => { controller.abort(); playback.current++; playlist.current?.destroy(); };
   }, []);
   useEffect(() => {
     if (audio.current) audio.current.volume = volume * master.volume / 10000;
   }, [volume, master.volume]);
   function stop() {
+    playback.current++;
     const element = audio.current!;
     playlist.current?.destroy(); playlist.current = undefined;
     element.pause();
@@ -91,32 +112,65 @@ function Radio() {
     element.load();
     setState('idle'); setBroadcast('');
   }
-  function play(station: Station) {
+  async function play(station: Station) {
     const element = audio.current!;
+    const attempt = ++playback.current;
     playlist.current?.destroy(); playlist.current = undefined;
     select(station.url); setBroadcast(station.url); setState('connecting');
+    let source = station.url;
+    if (source.startsWith('http:')) {
+      element.pause();
+      element.removeAttribute('src');
+      element.load();
+      try {
+        const { path } = await host<{ path: string }>('radio-stream', { url: source });
+        if (attempt !== playback.current) return;
+        source = new URL(path, location.href).href;
+      } catch {
+        if (attempt === playback.current) setState('error');
+        return;
+      }
+    }
     const start = () => void element.play().catch(error => {
-      if (error.name !== 'AbortError') setState('error');
+      if (attempt === playback.current && error.name !== 'AbortError') setState('error');
     });
     if ((station.hls || /\.m3u8(?:$|[?#])/i.test(station.url)) && !element.canPlayType('application/vnd.apple.mpegurl') && Hls.isSupported()) {
       const stream = new Hls();
       playlist.current = stream;
       stream.on(Hls.Events.MANIFEST_PARSED, start);
       stream.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) { stream.destroy(); setState('error'); } });
-      stream.loadSource(station.url); stream.attachMedia(element);
+      stream.loadSource(source); stream.attachMedia(element);
     } else {
-      element.src = station.url;
+      element.src = source;
       start();
     }
   }
-  function add() {
+  async function add() {
+    if (library !== 'ready') return;
+    let address: URL;
     try {
-      const address = new URL(url.trim());
-      if (address.protocol !== 'https:' || address.username || address.password || entries.some(station => station.url === address.href)) throw new Error();
-      setCustom([...custom, { name: name.trim() || address.hostname, url: address.href }]);
+      address = new URL(url.trim());
+      if (!['http:', 'https:'].includes(address.protocol) || address.username || address.password || entries.some(station => station.url === address.href)) throw new Error();
+    } catch {
+      setError(t('Введите новый HTTP- или HTTPS-адрес станции', 'Enter a new HTTP or HTTPS station URL'));
+      return;
+    }
+    setLibrary('saving');
+    try {
+      setCustom(await host<Station[]>('radio-add', { name: name.trim() || address.hostname, url: address.href }));
       select(address.href); setRegion('personal'); setTabsVersion(value => value + 1);
       setQuery(''); setCountry(''); setPage(0); setAdding(false);
-    } catch { setError(t('Введите новый HTTPS-адрес станции', 'Enter a new HTTPS station URL')); }
+    } catch {
+      setError(t('Не удалось сохранить станцию', 'Could not save station'));
+    } finally { setLibrary('ready'); }
+  }
+  async function remove() {
+    setLibrary('saving');
+    try {
+      const next = await host<Station[]>('radio-remove', { url: selected.url });
+      if (broadcast === selected.url) stop();
+      setCustom(next); select(presets[0].url); setPage(0); setLibrary('ready');
+    } catch { setLibrary('error'); }
   }
 
   return <Frame className="radio-app" onContextMenu={(event: MouseEvent) => event.preventDefault()}>
@@ -136,11 +190,10 @@ function Radio() {
       <label>{t('Громкость', 'Volume')}<Range aria-label={t('Громкость', 'Volume')} min={0} max={100} value={volume}
         disabled={master.muted} onChange={event => setVolume(Number(event.currentTarget.value))}/></label>
       <Frame className="radio-edit">
-        <Button onClick={() => { setName(''); setUrl(''); setError(''); setAdding(true); }}>{t('Добавить станцию…', 'Add station…')}</Button>
-        {region === 'personal' && <Button disabled={selected.region !== 'personal'} onClick={() => {
-          if (broadcast === selected.url) stop();
-          setCustom(custom.filter(station => station.url !== selected.url)); select(presets[0].url);
-        }}>{t('Удалить', 'Remove')}</Button>}
+        {library === 'error' ? <Button onClick={() => setLibrary('loading')}>{t('Повторить загрузку станций', 'Retry loading stations')}</Button>
+          : <Button disabled={library !== 'ready'} onClick={() => { setName(''); setUrl(''); setError(''); setAdding(true); }}>{t('Добавить станцию…', 'Add station…')}</Button>}
+        {region === 'personal' && <Button disabled={selected.region !== 'personal' || library !== 'ready'} onClick={remove}>
+          {t('Удалить', 'Remove')}</Button>}
       </Frame>
     </Frame>
     <Frame className="radio-directory">
@@ -181,9 +234,9 @@ function Radio() {
       dragOptions={{ disabled: true }} titleBarOptions={<TitleBar.Close aria-label={t('Закрыть', 'Close')} onClick={() => setAdding(false)}/>}>
       <Modal.Content><form className="radio-form" onSubmit={event => { event.preventDefault(); add(); }}>
         <label>{t('Название', 'Name')}<Input value={name} maxLength={80} onChange={event => setName(event.currentTarget.value)}/></label>
-        <label>{t('HTTPS-адрес станции', 'HTTPS stream URL')}<Input value={url} maxLength={1024} onChange={event => setUrl(event.currentTarget.value)}/></label>
+        <label>{t('Адрес станции (HTTP или HTTPS)', 'Stream URL (HTTP or HTTPS)')}<Input value={url} maxLength={1024} onChange={event => setUrl(event.currentTarget.value)}/></label>
         {error && <div role="alert">{error}</div>}
-        <Button type="submit">{t('Добавить', 'Add')}</Button>
+        <Button type="submit" disabled={library !== 'ready'}>{t('Добавить', 'Add')}</Button>
       </form></Modal.Content>
     </Modal></Frame>}
     <audio ref={audio} muted={master.muted} preload="none"
